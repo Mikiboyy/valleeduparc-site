@@ -8,6 +8,7 @@ const SchoolSettings = require('../models/SchoolSettings');
 const salleFormRoutes = require('../routes/salleFormRoutes');
 const FAQ = require('../models/Faq');
 const PopupAnnouncement = require('../models/PopupAnnouncement');
+const Promotion = require('../models/Promotion');
 
 /* PAGE ACCUEIL */
 
@@ -186,10 +187,30 @@ exports.horaires = (req, res) => {
     });
 };
 
-exports.promo = (req, res) => {
-    res.render('tarifs/promo', {
-        title: "Promotions"
-    });
+exports.promo = async (req, res) => {
+
+    try {
+
+        const promotions = await Promotion.find({
+            isActive: true
+        }).sort({
+            sortOrder: 1,
+            createdAt: -1
+        });
+
+        res.render('tarifs/promo', {
+            title: "Promotions",
+            promotions
+        });
+
+    } catch (error) {
+
+        console.error("Erreur chargement promotions :", error);
+
+        res.status(500).send("Erreur lors du chargement des promotions.");
+
+    }
+
 };
 
 exports.pente_ecole = (req, res) => {

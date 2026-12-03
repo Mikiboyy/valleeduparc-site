@@ -29,6 +29,12 @@
                 <a href="/admin-vdp/jobs" class="btn-primary">Carrières</a>
             <% } %>
 
+            <% if (adminUser.role === 'admin') { %>
+                <a href="/admin-vdp/promotions" class="btn-primary">
+                    Promotions
+                </a>
+            <% } %>
+
             <% if (canFAQ) { %>
                 <a href="/admin-vdp/faq" class="btn-primary">FAQ</a>
             <% } %>

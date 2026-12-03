@@ -45,6 +45,7 @@
 </section>
 
 
+
 <!-- PROMOS -->
 <section class="promo-section" id="promos">
 
@@ -57,61 +58,88 @@
 
         <div class="promo-grid">
 
-            <!-- PROMO 1 -->
-            <div class="promo-card">
+            <% if (promotions && promotions.length > 0) { %>
 
-                <div class="promo-badge">
-                    Resto-bar 360
-                </div>
+                <% promotions.forEach(promo => { %>
 
-                <div class="promo-content">
+                    <div class="promo-card">
 
-                    <h3>Mercredi tacos</h3>
+                        <% if (promo.image) { %>
+                            <div class="promo-image">
+                                <img
+                                    src="<%= promo.image %>"
+                                    alt="<%= promo.title %>"
+                                    loading="lazy"
+                                >
+                            </div>
+                        <% } %>
 
-                    <p>
-                        
-                    </p>
+                        <div class="promo-badge">
+                            <%= promo.category %>
+                        </div>
 
-                    <div class="promo-info">
-                        <span>À partir du 6 janvier 2027</span>
-                        <strong>$$$</strong>
+                        <div class="promo-content">
+
+                            <h3><%= promo.title %></h3>
+
+                            <% if (promo.description) { %>
+                                <p><%= promo.description %></p>
+                            <% } %>
+
+                            <% if (promo.startDate || promo.endDate || promo.schedule || promo.price) { %>
+
+                                <div class="promo-info">
+
+                                    <span>
+                                        <% if (promo.schedule) { %>
+
+                                            <%= promo.schedule %>
+
+                                        <% } else if (promo.startDate && promo.endDate) { %>
+
+                                            Du <%= new Date(promo.startDate).toLocaleDateString('fr-CA') %>
+                                            au <%= new Date(promo.endDate).toLocaleDateString('fr-CA') %>
+
+                                        <% } else if (promo.startDate) { %>
+
+                                            À partir du <%= new Date(promo.startDate).toLocaleDateString('fr-CA') %>
+
+                                        <% } else if (promo.endDate) { %>
+
+                                            Jusqu'au <%= new Date(promo.endDate).toLocaleDateString('fr-CA') %>
+
+                                        <% } %>
+                                    </span>
+
+                                    <% if (promo.price) { %>
+                                        <strong><%= promo.price %></strong>
+                                    <% } %>
+
+                                </div>
+
+                            <% } %>
+
+                            <a
+                                href="<%= promo.link || '/contact' %>"
+                                class="promo-link"
+                            >
+                                <%= promo.buttonText || 'Nous contacter' %> →
+                            </a>
+
+                        </div>
+
                     </div>
 
-                    <a href="/contact" class="promo-link">
-                        Nous contacter →
-                    </a>
+                <% }) %>
 
-                </div>
+            <% } else { %>
 
-            </div>
+                <p class="no-promotions">
+                    Aucune promotion n'est disponible pour le moment.
+                    Revenez bientôt pour découvrir nos prochaines offres!
+                </p>
 
-            <!-- PROMO 3 -->
-            <div class="promo-card">
-
-                <div class="promo-badge">
-                    Cafétéria
-                </div>
-
-                <div class="promo-content">
-
-                    <h3>Vendredi 4 à 8 pizza</h3>
-
-                    <p>
-                        
-                    </p>
-
-                    <div class="promo-info">
-                        <span>Vendredi de 16h à 20h</span>
-                        <strong>$$$</strong>
-                    </div>
-
-                    <a href="/contact" class="promo-link">
-                        Nous contacter →
-                    </a>
-
-                </div>
-
-            </div>
+            <% } %>
 
         </div>
 

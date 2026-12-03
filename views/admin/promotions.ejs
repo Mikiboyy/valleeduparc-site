@@ -1,0 +1,305 @@
+
+<section class="form-section">
+
+    <!-- =========================
+         AJOUTER UNE PROMOTION
+    ========================== -->
+
+    <form
+        action="/admin-vdp/promotions"
+        method="POST"
+        enctype="multipart/form-data"
+        class="course-form"
+    >
+
+        <h2>Ajouter une promotion</h2>
+
+        <label for="title">Titre de la promotion</label>
+        <input
+            type="text"
+            id="title"
+            name="title"
+            maxlength="150"
+            required
+        >
+
+        <label for="category">Catégorie</label>
+        <input
+            type="text"
+            id="category"
+            name="category"
+            maxlength="100"
+            placeholder="Ex. : Ski, Location, École de glisse..."
+            required
+        >
+
+        <label for="description">Description</label>
+        <textarea
+            id="description"
+            name="description"
+            rows="5"
+            maxlength="2000"
+        ></textarea>
+
+        <label for="image">Image de la promotion</label>
+        <input
+            type="file"
+            id="image"
+            name="image"
+            accept="image/jpeg,image/png,image/webp"
+        >
+
+        <label for="startDate">Date de début</label>
+        <input
+            type="date"
+            id="startDate"
+            name="startDate"
+        >
+
+        <label for="endDate">Date de fin</label>
+        <input
+            type="date"
+            id="endDate"
+            name="endDate"
+        >
+
+        <label for="schedule">Horaire ou période</label>
+        <input
+            type="text"
+            id="schedule"
+            name="schedule"
+            maxlength="200"
+            placeholder="Ex. : Du lundi au vendredi"
+        >
+
+        <label for="price">Prix</label>
+        <input
+            type="text"
+            id="price"
+            name="price"
+            maxlength="100"
+            placeholder="Ex. : À partir de 49,99 $"
+        >
+
+        <label for="link">Lien du bouton</label>
+        <input
+            type="text"
+            id="link"
+            name="link"
+            value="/contact"
+            maxlength="1000"
+            placeholder="/contact ou https://..."
+        >
+
+        <label for="buttonText">Texte du bouton</label>
+        <input
+            type="text"
+            id="buttonText"
+            name="buttonText"
+            value="Nous contacter"
+            maxlength="100"
+        >
+
+        <label for="sortOrder">Ordre d'affichage</label>
+        <input
+            type="number"
+            id="sortOrder"
+            name="sortOrder"
+            value="0"
+        >
+
+        <label>
+            <input
+                type="checkbox"
+                name="isActive"
+                checked
+            >
+            Promotion active
+        </label>
+
+        <button type="submit" class="btn-primary">
+            Ajouter la promotion
+        </button>
+
+    </form>
+
+
+    <!-- =========================
+         PROMOTIONS EXISTANTES
+    ========================== -->
+
+    <div class="course-form" style="margin-top: 30px;">
+
+        <h2>Promotions existantes</h2>
+
+        <% if (promotions.length === 0) { %>
+
+            <p>Aucune promotion pour le moment.</p>
+
+        <% } %>
+
+
+        <% promotions.forEach(promo => { %>
+
+            <!-- MODIFIER UNE PROMOTION -->
+
+            <form
+                action="/admin-vdp/promotions/<%= promo._id %>"
+                method="POST"
+                enctype="multipart/form-data"
+                class="admin-price-row"
+            >
+
+                <h3><%= promo.title %></h3>
+
+                <label>Titre</label>
+                <input
+                    type="text"
+                    name="title"
+                    value="<%= promo.title %>"
+                    maxlength="150"
+                    required
+                >
+
+                <label>Catégorie</label>
+                <input
+                    type="text"
+                    name="category"
+                    value="<%= promo.category %>"
+                    maxlength="100"
+                    required
+                >
+
+                <label>Description</label>
+                <textarea
+                    name="description"
+                    rows="5"
+                    maxlength="2000"
+                ><%= promo.description || '' %></textarea>
+
+                <label>Image actuelle</label>
+
+                <% if (promo.image) { %>
+
+                    <div style="margin-bottom: 15px;">
+
+                        <img
+                            src="<%= promo.image %>"
+                            alt="<%= promo.title %>"
+                            style="
+                                max-width: 250px;
+                                width: 100%;
+                                height: auto;
+                                border-radius: 8px;
+                            "
+                        >
+
+                    </div>
+
+                <% } else { %>
+
+                    <p>Aucune image actuellement.</p>
+
+                <% } %>
+
+                <label>Remplacer l'image</label>
+                <input
+                    type="file"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+
+                <small>
+                    Laissez vide pour conserver l'image actuelle.
+                </small>
+
+                <label>Date de début</label>
+                <input
+                    type="date"
+                    name="startDate"
+                    value="<%= promo.startDate ? new Date(promo.startDate).toISOString().slice(0, 10) : '' %>"
+                >
+
+                <label>Date de fin</label>
+                <input
+                    type="date"
+                    name="endDate"
+                    value="<%= promo.endDate ? new Date(promo.endDate).toISOString().slice(0, 10) : '' %>"
+                >
+
+                <label>Horaire ou période</label>
+                <input
+                    type="text"
+                    name="schedule"
+                    value="<%= promo.schedule || '' %>"
+                    maxlength="200"
+                >
+
+                <label>Prix</label>
+                <input
+                    type="text"
+                    name="price"
+                    value="<%= promo.price || '' %>"
+                    maxlength="100"
+                >
+
+                <label>Lien du bouton</label>
+                <input
+                    type="text"
+                    name="link"
+                    value="<%= promo.link || '/contact' %>"
+                    maxlength="1000"
+                >
+
+                <label>Texte du bouton</label>
+                <input
+                    type="text"
+                    name="buttonText"
+                    value="<%= promo.buttonText || 'Nous contacter' %>"
+                    maxlength="100"
+                >
+
+                <label>Ordre d'affichage</label>
+                <input
+                    type="number"
+                    name="sortOrder"
+                    value="<%= promo.sortOrder || 0 %>"
+                >
+
+                <label>
+                    <input
+                        type="checkbox"
+                        name="isActive"
+                        <%= promo.isActive ? 'checked' : '' %>
+                    >
+                    Promotion active
+                </label>
+
+                <button type="submit" class="btn-primary">
+                    Enregistrer les modifications
+                </button>
+
+            </form>
+
+
+            <!-- SUPPRIMER UNE PROMOTION -->
+
+            <form
+                action="/admin-vdp/promotions/<%= promo._id %>/delete"
+                method="POST"
+                onsubmit="return confirm('Voulez-vous vraiment supprimer cette promotion ?');"
+            >
+
+                <button type="submit">
+                    Supprimer la promotion
+                </button>
+
+            </form>
+
+            <hr style="margin: 30px 0;">
+
+        <% }) %>
+
+    </div>
+
+</section>

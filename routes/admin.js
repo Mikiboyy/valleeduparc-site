@@ -12,6 +12,7 @@ const upload = require('../middleware/upload');
 const Admin = require('../models/Admin');
 const Event = require('../models/Event');
 const Job = require('../models/Job');
+const Promotion = require('../models/Promotion');
 const Trail = require('../models/trail');
 const FAQ = require('../models/Faq');
 const PopupAnnouncement = require('../models/PopupAnnouncement');
@@ -2397,6 +2398,337 @@ router.post(
 
     }
 );
+
+
+/* =========================================================
+   GESTION DES PROMOTIONS
+========================================================= */
+
+
+/* =========================
+   AFFICHER LES PROMOTIONS
+========================= */
+
+router.get(
+    '/promotions',
+    requireRole('admin'),
+    async (req, res) => {
+
+        try {
+
+            const promotions = await Promotion.find({})
+                .sort({
+                    sortOrder: 1,
+                    createdAt: -1
+                });
+
+            res.render('admin/promotions', {
+
+                title: 'Gestion des promotions',
+
+                promotions
+
+            });
+
+        } catch (error) {
+
+            console.error(
+                'Erreur récupération promotions :',
+                error
+            );
+
+            res.status(500).send(
+                'Erreur lors du chargement des promotions.'
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================
+   AJOUTER UNE PROMOTION
+========================= */
+
+router.post(
+    '/promotions',
+    requireRole('admin'),
+    upload.single('image'),
+
+    async (req, res) => {
+
+        try {
+
+            let imageUrl = '';
+
+            // Upload Cloudinary
+            if (req.file) {
+
+                const result =
+                    await uploadImageToCloudinary(
+                        req.file.buffer,
+                        'valleeduparc/promotions'
+                    );
+
+                imageUrl = result.secure_url;
+
+            }
+
+
+            // Dates facultatives
+            const startDate = req.body.startDate
+                ? new Date(`${req.body.startDate}T12:00:00`)
+                : null;
+
+            const endDate = req.body.endDate
+                ? new Date(`${req.body.endDate}T12:00:00`)
+                : null;
+
+
+            // Vérification des dates
+            if (
+                (startDate && isNaN(startDate.getTime())) ||
+                (endDate && isNaN(endDate.getTime()))
+            ) {
+
+                return res.status(400).send(
+                    'Date de promotion invalide.'
+                );
+
+            }
+
+            if (startDate && endDate && endDate < startDate) {
+
+                return res.status(400).send(
+                    'La date de fin doit être après la date de début.'
+                );
+
+            }
+
+
+            // Création
+            await Promotion.create({
+
+                title: req.body.title,
+
+                category: req.body.category,
+
+                description: req.body.description || '',
+
+                image: imageUrl,
+
+                startDate,
+
+                endDate,
+
+                schedule: req.body.schedule || '',
+
+                price: req.body.price || '',
+
+                link: req.body.link || '/contact',
+
+                buttonText:
+                    req.body.buttonText || 'Nous contacter',
+
+                isActive: req.body.isActive === 'on',
+
+                sortOrder: Number(req.body.sortOrder) || 0
+
+            });
+
+
+            res.redirect('/admin-vdp/promotions');
+
+
+        } catch (error) {
+
+            console.error(
+                'Erreur création promotion :',
+                error
+            );
+
+            res.status(500).send(
+                'Erreur lors de la création de la promotion.'
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================
+   MODIFIER UNE PROMOTION
+========================= */
+
+router.post(
+    '/promotions/:id',
+    requireRole('admin'),
+    upload.single('image'),
+
+    async (req, res) => {
+
+        try {
+
+            const promotion = await Promotion.findById(
+                req.params.id
+            );
+
+            if (!promotion) {
+
+                return res.status(404).send(
+                    'Promotion introuvable.'
+                );
+
+            }
+
+
+            // Dates facultatives
+            const startDate = req.body.startDate
+                ? new Date(`${req.body.startDate}T12:00:00`)
+                : null;
+
+            const endDate = req.body.endDate
+                ? new Date(`${req.body.endDate}T12:00:00`)
+                : null;
+
+
+            // Vérification des dates
+            if (
+                (startDate && isNaN(startDate.getTime())) ||
+                (endDate && isNaN(endDate.getTime()))
+            ) {
+
+                return res.status(400).send(
+                    'Date de promotion invalide.'
+                );
+
+            }
+
+            if (startDate && endDate && endDate < startDate) {
+
+                return res.status(400).send(
+                    'La date de fin doit être après la date de début.'
+                );
+
+            }
+
+
+            // Données à modifier
+            const updateData = {
+
+                title: req.body.title,
+
+                category: req.body.category,
+
+                description: req.body.description || '',
+
+                startDate,
+
+                endDate,
+
+                schedule: req.body.schedule || '',
+
+                price: req.body.price || '',
+
+                link: req.body.link || '/contact',
+
+                buttonText:
+                    req.body.buttonText || 'Nous contacter',
+
+                isActive: req.body.isActive === 'on',
+
+                sortOrder: Number(req.body.sortOrder) || 0
+
+            };
+
+
+            // Nouvelle image facultative
+            if (req.file) {
+
+                const result =
+                    await uploadImageToCloudinary(
+                        req.file.buffer,
+                        'valleeduparc/promotions'
+                    );
+
+                updateData.image = result.secure_url;
+
+            }
+
+
+            // Sauvegarde
+            await Promotion.findByIdAndUpdate(
+
+                req.params.id,
+
+                updateData,
+
+                {
+                    new: true,
+                    runValidators: true
+                }
+
+            );
+
+
+            res.redirect('/admin-vdp/promotions');
+
+
+        } catch (error) {
+
+            console.error(
+                'Erreur modification promotion :',
+                error
+            );
+
+            res.status(500).send(
+                'Erreur lors de la modification de la promotion.'
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================
+   SUPPRIMER UNE PROMOTION
+========================= */
+
+router.post(
+    '/promotions/:id/delete',
+    requireRole('admin'),
+
+    async (req, res) => {
+
+        try {
+
+            await Promotion.findByIdAndDelete(
+                req.params.id
+            );
+
+
+            res.redirect('/admin-vdp/promotions');
+
+
+        } catch (error) {
+
+            console.error(
+                'Erreur suppression promotion :',
+                error
+            );
+
+            res.status(500).send(
+                'Erreur lors de la suppression de la promotion.'
+            );
+
+        }
+
+    }
+);
+
 
 /* =========================================================
    FAQ
