@@ -54,49 +54,51 @@
         <p>Mise à jour en temps réel des pistes de Vallée du Parc</p>
     </div>
 
-    <div class="conditions-table">
+    
+<div class="conditions-table">
 
-        <div class="table-head">
-            <span>#</span>
-            <span>Niveau</span>
-            <span>Piste</span>
-            <span>Jour</span>
-            <span>Soir</span>
-        </div>
-
-        <% trails.forEach(trail => { %>
-            <div class="table-row">
-
-                <span><%= trail.trailNumber %></span>
-
-                <span class="trail-difficulty">
-                   
-                    <% if (trail.difficulty === "vert") { %>
-                        <span class="difficulty green-circle"></span>
-                        
-                        <% } else if (trail.difficulty === "bleu") { %>
-                            <span class="difficulty blue-square"></span>
-                            
-                            <% } else if (trail.difficulty === "noir") { %>
-                                <span class="difficulty black-diamond"></span>
-                                
-                                <% } %>
-                </span>
-
-                <span class="trail-name"><%= trail.name %></span>
-
-                <span class="<%= trail.openDay ? 'open' : 'closed' %>">
-                    <%= trail.openDay ? 'Ouvert' : 'Fermé' %>
-                </span>
-
-                <span class="<%= trail.openNight ? 'open' : 'closed' %>">
-                    <%= trail.openNight ? 'Ouvert' : 'Fermé' %>
-                </span>
-
-            </div>
-        <% }) %>
-
+    <div class="table-head">
+        <span>#</span>
+        <span>Niveau</span>
+        <span>Piste</span>
+        <span>Jour</span>
+        <span>Soir</span>
     </div>
+
+    <% trails.forEach(trail => { %>
+        <div class="table-row">
+
+            <span class="trail-number">
+                <%= trail.trailNumber %>
+            </span>
+
+            <span class="trail-difficulty">
+                <% if (trail.difficulty === "vert") { %>
+                    <span class="difficulty green-circle"></span>
+                <% } else if (trail.difficulty === "bleu") { %>
+                    <span class="difficulty blue-square"></span>
+                <% } else if (trail.difficulty === "noir") { %>
+                    <span class="difficulty black-diamond"></span>
+                <% } %>
+            </span>
+
+            <span class="trail-name">
+                <%= trail.name %>
+            </span>
+
+            <span class="trail-day <%= trail.openDay ? 'open' : 'closed' %>">
+                <%= trail.openDay ? 'Ouvert' : 'Fermé' %>
+            </span>
+
+            <span class="trail-night <%= trail.openNight ? 'open' : 'closed' %>">
+                <%= trail.openNight ? 'Ouvert' : 'Fermé' %>
+            </span>
+
+        </div>
+    <% }) %>
+
+</div>
+
 
 </section>
 
