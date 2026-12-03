@@ -539,3 +539,43 @@
     }
 
 }
+
+
+/* CORRECTION POSITION JOUR / SOIR SUR MOBILE */
+
+@media (max-width: 768px) {
+
+    .trail-day,
+    .trail-night {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .trail-day::before,
+    .trail-night::before {
+        display: block;
+        margin: 0;
+        padding: 0;
+        font-size: 12px;
+        font-weight: 700;
+        color: #666;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .table-row span.trail-day.open,
+    .table-row span.trail-day.closed,
+    .table-row span.trail-night.open,
+    .table-row span.trail-night.closed {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 5px;
+        font-size: 14px;
+        line-height: 1.2;
+    }
+
+}
