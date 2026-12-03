@@ -35,10 +35,21 @@ const rentalOrderSchema = new mongoose.Schema({
     total: Number,
     monerisTicket: String,
     status: {
-        type: String,
-        default: 'pending'
-    },
-    paymentReceipt: Object
+    type: String,
+    default: 'pending'
+},
+
+emailSent: {
+    type: Boolean,
+    default: false
+},
+
+stationEmailSent: {
+    type: Boolean,
+    default: false
+},
+
+paymentReceipt: Object
 }, {
     timestamps: true
 });

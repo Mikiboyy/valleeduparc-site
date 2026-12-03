@@ -473,319 +473,267 @@ router.get('/confirmation', async (req, res) => {
         await order.save();
 
 
-        /* =========================
-           ENVOI DES COURRIELS
 
-           Seulement si le courriel
-           n'a pas déjà été envoyé
-        ========================= */
+/* =========================
+   ENVOI DES COURRIELS
+   SUIVI INDÉPENDANT
+========================= */
 
-        if (!order.emailSent) {
 
-            /* =========================
-               COURRIEL AU CLIENT
-            ========================= */
+/* =========================
+   1. COURRIEL AU CLIENT
+========================= */
 
-            await transporter.sendMail({
+if (!order.emailSent) {
 
-                from:
-                    `"Vallée du Parc" <${process.env.SMTP_USER}>`,
+    try {
 
-                to:
-                    order.email,
+        if (!order.email) {
+            throw new Error(
+                'Adresse courriel du client manquante.'
+            );
+        }
 
-                subject:
-                    'Confirmation de votre location - Vallée du Parc',
+        await transporter.sendMail({
 
-                html: `
+            from:
+                `"Vallée du Parc" <${process.env.SMTP_USER}>`,
 
-                    <h2>
-                        Bonjour ${order.prenom || ''},
-                    </h2>
+            to:
+                order.email,
 
-                    <p>
-                        Nous avons bien reçu votre réservation
-                        de location.
-                    </p>
+            subject:
+                'Confirmation de votre location - Vallée du Parc',
 
-                    <h3>
-                        Détails de votre commande
-                    </h3>
+            html: `
 
-                    <p>
-                        <strong>
-                            Numéro de commande :
-                        </strong>
+                <h2>
+                    Bonjour ${order.nom || ''},
+                </h2>
 
-                        ${order._id}
-                    </p>
+                <p>
+                    Nous avons bien reçu votre réservation
+                    de location.
+                </p>
 
-                    <table
-                        style="
-                            width:100%;
-                            border-collapse:collapse;
-                        "
-                    >
+                <h3>
+                    Détails de votre commande
+                </h3>
 
-                        <thead>
+                <p>
+                    <strong>Numéro de commande :</strong>
+                    ${order._id}
+                </p>
+
+                <table style="width:100%; border-collapse:collapse;">
+
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; padding:8px;">
+                                Article
+                            </th>
+
+                            <th style="text-align:center; padding:8px;">
+                                Quantité
+                            </th>
+
+                            <th style="text-align:right; padding:8px;">
+                                Total
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        ${order.items.map(item => `
 
                             <tr>
+                                <td style="padding:8px;">
+                                    ${item.name}
+                                </td>
 
-                                <th
-                                    style="
-                                        text-align:left;
-                                        border-bottom:1px solid #ddd;
-                                        padding:8px;
-                                    "
-                                >
-                                    Article
-                                </th>
+                                <td style="text-align:center; padding:8px;">
+                                    ${item.quantity}
+                                </td>
 
-                                <th
-                                    style="
-                                        text-align:center;
-                                        border-bottom:1px solid #ddd;
-                                        padding:8px;
-                                    "
-                                >
-                                    Quantité
-                                </th>
-
-                                <th
-                                    style="
-                                        text-align:right;
-                                        border-bottom:1px solid #ddd;
-                                        padding:8px;
-                                    "
-                                >
-                                    Total
-                                </th>
-
+                                <td style="text-align:right; padding:8px;">
+                                    ${Number(item.subtotal).toFixed(2)} $
+                                </td>
                             </tr>
 
-                        </thead>
+                        `).join('')}
 
-                        <tbody>
+                    </tbody>
 
-                            ${order.items.map(item => `
+                </table>
 
-                                <tr>
+                <hr>
 
-                                    <td
-                                        style="
-                                            padding:8px;
-                                        "
-                                    >
-                                        ${item.name}
-                                    </td>
+                <p>
+                    <strong>Sous-total :</strong>
+                    ${Number(order.subtotal).toFixed(2)} $
+                </p>
 
-                                    <td
-                                        style="
-                                            text-align:center;
-                                            padding:8px;
-                                        "
-                                    >
-                                        ${item.quantity}
-                                    </td>
+                <p>
+                    <strong>TPS :</strong>
+                    ${Number(order.tps).toFixed(2)} $
+                </p>
 
-                                    <td
-                                        style="
-                                            text-align:right;
-                                            padding:8px;
-                                        "
-                                    >
-                                        ${Number(
-                                            item.subtotal
-                                        ).toFixed(2)} $
-                                    </td>
+                <p>
+                    <strong>TVQ :</strong>
+                    ${Number(order.tvq).toFixed(2)} $
+                </p>
 
-                                </tr>
+                <h3>
+                    Total payé :
+                    ${Number(order.total).toFixed(2)} $
+                </h3>
 
-                            `).join('')}
+                <p>
+                    Merci d'avoir choisi
+                    <strong>Vallée du Parc</strong>.
+                </p>
 
-                        </tbody>
+            `
 
-                    </table>
+        });
 
+        order.emailSent = true;
+        await order.save();
 
-                    <hr>
+        console.log(
+            `Courriel client envoyé : ${order.email}`
+        );
 
+    } catch (emailError) {
 
-                    <p>
+        console.error(
+            'Erreur courriel client :',
+            emailError.message
+        );
 
-                        <strong>
-                            Sous-total :
-                        </strong>
+    }
 
-                        ${Number(
-                            order.subtotal
-                        ).toFixed(2)} $
+}
 
-                    </p>
 
+/* =========================
+   2. COURRIEL À LA STATION
+========================= */
 
-                    <p>
+if (!order.stationEmailSent) {
 
-                        <strong>
-                            TPS :
-                        </strong>
+    try {
 
-                        ${Number(
-                            order.tps
-                        ).toFixed(2)} $
+        const stationEmail =
+            process.env.FORM_RECEIVER_LOCATION;
 
-                    </p>
-
-
-                    <p>
-
-                        <strong>
-                            TVQ :
-                        </strong>
-
-                        ${Number(
-                            order.tvq
-                        ).toFixed(2)} $
-
-                    </p>
-
-
-                    <h3>
-
-                        Total payé :
-                        ${Number(
-                            order.total
-                        ).toFixed(2)} $
-
-                    </h3>
-
-
-                    <br>
-
-
-                    <p>
-                        Merci d'avoir choisi
-                        <strong>
-                            Vallée du Parc
-                        </strong>.
-                    </p>
-
-                `
-
-            });
-
-
-            /* =========================
-               COURRIEL À VALLÉE DU PARC
-            ========================= */
-
-            if (
-                process.env
-                    .FORM_RECEIVER_LOCATION
-            ) {
-
-                await transporter.sendMail({
-
-                    from:
-                        `"Site Vallée du Parc" <${process.env.SMTP_USER}>`,
-
-                    to:
-                        process.env
-                            .FORM_RECEIVER_LOCATION,
-
-                    replyTo:
-                        order.email,
-
-                    subject:
-                        `Nouvelle location - ${order._id}`,
-
-                    html: `
-
-                        <h2>
-                            Nouvelle réservation de location
-                        </h2>
-
-                        <p>
-
-                            <strong>
-                                Client :
-                            </strong>
-
-                            ${order.prenom || ''}
-                            ${order.nom || ''}
-
-                        </p>
-
-
-                        <p>
-
-                            <strong>
-                                Courriel :
-                            </strong>
-
-                            ${order.email}
-
-                        </p>
-
-
-                        <p>
-
-                            <strong>
-                                Téléphone :
-                            </strong>
-
-                            ${order.telephone || 'Non précisé'}
-
-                        </p>
-
-
-                        <h3>
-                            Articles
-                        </h3>
-
-
-                        <ul>
-
-                            ${order.items.map(item => `
-
-                                <li>
-
-                                    ${item.quantity} ×
-                                    ${item.name}
-
-                                </li>
-
-                            `).join('')}
-
-                        </ul>
-
-
-                        <h3>
-
-                            Total :
-                            ${Number(
-                                order.total
-                            ).toFixed(2)} $
-
-                        </h3>
-
-                    `
-
-                });
-
-            }
-
-
-            /* =========================
-               MARQUER COMME ENVOYÉ
-            ========================= */
-
-            order.emailSent =
-                true;
-
-            await order.save();
-
+        if (!stationEmail) {
+            throw new Error(
+                'FORM_RECEIVER_LOCATION non configurée.'
+            );
         }
+
+        await transporter.sendMail({
+
+            from:
+                `"Site Vallée du Parc" <${process.env.SMTP_USER}>`,
+
+            to:
+                stationEmail,
+
+            replyTo:
+                order.email,
+
+            subject:
+                `Nouvelle location - ${order._id}`,
+
+            html: `
+
+                <h2>
+                    Nouvelle réservation de location
+                </h2>
+
+                <p>
+                    <strong>Client :</strong>
+                    ${order.nom || 'Non précisé'}
+                </p>
+
+                <p>
+                    <strong>Courriel :</strong>
+                    ${order.email}
+                </p>
+
+                <p>
+                    <strong>Téléphone :</strong>
+                    ${order.telephone || 'Non précisé'}
+                </p>
+
+                <p>
+                    <strong>Date de location :</strong>
+                    ${order.dateLocation || 'Non précisée'}
+                </p>
+
+                <h3>Articles réservés</h3>
+
+                <ul>
+
+                    ${order.items.map(item => `
+
+                        <li>
+                            ${item.quantity} × ${item.name}
+                        </li>
+
+                    `).join('')}
+
+                </ul>
+
+                <p>
+                    <strong>Sous-total :</strong>
+                    ${Number(order.subtotal).toFixed(2)} $
+                </p>
+
+                <p>
+                    <strong>TPS :</strong>
+                    ${Number(order.tps).toFixed(2)} $
+                </p>
+
+                <p>
+                    <strong>TVQ :</strong>
+                    ${Number(order.tvq).toFixed(2)} $
+                </p>
+
+                <h3>
+                    Total payé :
+                    ${Number(order.total).toFixed(2)} $
+                </h3>
+
+                <p>
+                    Numéro de commande : ${order._id}
+                </p>
+
+            `
+
+        });
+
+        order.stationEmailSent = true;
+        await order.save();
+
+        console.log(
+            `Courriel station envoyé : ${stationEmail}`
+        );
+
+    } catch (emailError) {
+
+        console.error(
+            'Erreur courriel station :',
+            emailError.message
+        );
+
+    }
+
+}
+
 
 
         /* =========================
