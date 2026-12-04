@@ -1,3 +1,4 @@
+
 <section class="pricing-section" id="billets">
 
     <h2>Billets journaliers</h2>
@@ -8,7 +9,7 @@
         <a href="/admin-vdp/prices" class="btn-primary">
             Modifier les prix
         </a>
-        <% } %>
+    <% } %>
 
     <% if (groupedTickets && groupedTickets.length > 0) { %>
 
@@ -33,25 +34,34 @@
 
                             <div class="pricing-content">
 
-                                <% if (ticket.ticketType === 'Journée') { %>
+                                <% if (
+                                    ticket.ticketType === 'Journée' ||
+                                    ticket.ticketType === 'Journée +' ||
+                                    ticket.ticketType === 'Soirée'
+                                ) { %>
 
                                     <div class="ticket-details">
-                                        <strong>Horaire :</strong> 9h à 16h ou 12h à 21h30
-                                    </div>
 
-                                    <% } else if (ticket.ticketType === 'Journée +') { %>
+                                        <% if (ticket.ticketType === 'Journée') { %>
 
-                                        <div class="ticket-details">
-                                            <strong>Horaire :</strong> 9h à 21h30
-                                        </div>
+                                            <strong>Horaire :</strong>
+                                            9h à 16h ou 12h à 21h30
+
+                                        <% } else if (ticket.ticketType === 'Journée +') { %>
+
+                                            <strong>Horaire :</strong>
+                                            9h à 21h30
 
                                         <% } else if (ticket.ticketType === 'Soirée') { %>
 
-                                            <div class="ticket-details">
-                                                <strong>Horaire :</strong> 16h à 21h30
-                                            </div>
+                                            <strong>Horaire :</strong>
+                                            16h à 21h30
 
-                                            <% } %>
+                                        <% } %>
+
+                                    </div>
+
+                                <% } %>
 
                                 <div class="pricing-grid">
 
@@ -115,16 +125,25 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+
     const toggles = document.querySelectorAll(".pricing-toggle");
 
     toggles.forEach(toggle => {
+
         toggle.addEventListener("click", () => {
+
             const content = toggle.nextElementSibling;
             const icon = toggle.querySelector(".icon");
 
             content.classList.toggle("open");
-            icon.textContent = content.classList.contains("open") ? "−" : "+";
+
+            icon.textContent = content.classList.contains("open")
+                ? "−"
+                : "+";
+
         });
+
     });
+
 });
 </script>
