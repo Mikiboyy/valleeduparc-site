@@ -1284,3 +1284,42 @@
     color: #079dcc;
     font-weight: 800;
 }
+
+
+/* =========================================
+   CORRECTION DISPOSITION DES BILLETS
+========================================= */
+
+.pricing-content.open {
+    display: block !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.pricing-content .ticket-details {
+    display: block !important;
+    float: none !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin: 0 auto 25px !important;
+
+    text-align: center !important;
+}
+
+.pricing-content .pricing-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin: 0 auto;
+}
+
+.pricing-content .price-row {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
