@@ -1323,3 +1323,55 @@
     min-width: 0;
     box-sizing: border-box;
 }
+
+
+/* =========================================
+   CORRECTION DÉBORDEMENT TEXTE ABONNEMENTS
+========================================= */
+
+.pricing-content.open {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.pricing-content .subscription-info {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    white-space: normal !important;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.pricing-content .subscription-info p,
+.pricing-content .subscription-info strong,
+.pricing-content .subscription-info h3,
+.pricing-content .subscription-info h4,
+.pricing-content .subscription-info li {
+    max-width: 100%;
+    box-sizing: border-box;
+
+    white-space: normal !important;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.pricing-content .subscription-info ul,
+.pricing-content .subscription-info ol {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-left: 25px;
+}
+
+.pricing-content .subscription-info hr {
+    max-width: 100%;
+}
