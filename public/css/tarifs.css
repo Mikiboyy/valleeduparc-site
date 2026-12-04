@@ -1261,12 +1261,14 @@
 ================================= */
 
 .pricing-content .ticket-details {
-    position: relative;
-    display: block;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
     width: 100%;
     box-sizing: border-box;
 
-    margin: 0 0 22px;
+    margin: 0 0 25px;
     padding: 15px 20px;
 
     background: #edf4fb;
@@ -1282,15 +1284,5 @@
 .pricing-content .ticket-details strong {
     color: #079dcc;
     font-weight: 800;
-}
-
-.pricing-content .ticket-details {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin: 0 0 25px;
-    padding: 15px;
-    box-sizing: border-box;
+    margin-right: 5px;
 }
