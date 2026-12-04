@@ -1256,15 +1256,13 @@
     font-style: italic;
 }
 
+
 /* =================================
    HORAIRE DES BILLETS
 ================================= */
 
 .pricing-content .ticket-details {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
+    display: block;
     width: 100%;
     box-sizing: border-box;
 
@@ -1278,11 +1276,11 @@
     color: #1A2947;
     font-size: 15px;
     line-height: 1.5;
+
     text-align: center;
 }
 
 .pricing-content .ticket-details strong {
     color: #079dcc;
     font-weight: 800;
-    margin-right: 5px;
 }
