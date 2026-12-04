@@ -426,3 +426,58 @@ html{
     }
 
 }
+
+
+/* =================================
+   TARIFS RANDONNÉE ALPINE
+================================= */
+
+.luge-pricing-cards {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+
+    width: 100%;
+    max-width: 100%;
+    margin: 40px auto;
+
+    gap: 25px;
+}
+
+.luge-price-card {
+    width: 275px;
+    max-width: 100%;
+
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.luge-price-card-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+}
+
+.luge-price {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    text-align: center;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .luge-pricing-cards {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .luge-price-card {
+        width: 100%;
+        max-width: 320px;
+    }
+}
