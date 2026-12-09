@@ -1,8 +1,111 @@
+
+<%
+/* FORMATAGE DES DATES DES ÉVÉNEMENTS */
+function formatEventDates(dates) {
+    if (!Array.isArray(dates) || dates.length === 0) {
+        return "";
+    }
+
+    const parsedDates = dates
+        .filter(Boolean)
+        .map(value => {
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return null;
+            }
+
+            return new Date(Date.UTC(
+                date.getUTCFullYear(),
+                date.getUTCMonth(),
+                date.getUTCDate()
+            ));
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.getTime() - b.getTime());
+
+    const uniqueDates = parsedDates.filter((date, index, array) => {
+        return index === 0 ||
+            date.getTime() !== array[index - 1].getTime();
+    });
+
+    if (uniqueDates.length === 0) {
+        return "";
+    }
+
+    const formatDate = (date, includeYear = true) => {
+        const day = date.getUTCDate();
+
+        const month = date.toLocaleDateString("fr-CA", {
+            month: "long",
+            timeZone: "UTC"
+        });
+
+        const year = includeYear
+            ? ` ${date.getUTCFullYear()}`
+            : "";
+
+        return `${day === 1 ? "1er" : day} ${month}${year}`;
+    };
+
+    const groups = [];
+
+    let startDate = uniqueDates[0];
+    let previousDate = uniqueDates[0];
+
+    for (let index = 1; index <= uniqueDates.length; index++) {
+        const currentDate = uniqueDates[index];
+
+        const isConsecutive = currentDate &&
+            currentDate.getTime() - previousDate.getTime() === 86400000;
+
+        if (isConsecutive) {
+            previousDate = currentDate;
+            continue;
+        }
+
+        if (startDate.getTime() === previousDate.getTime()) {
+            groups.push(formatDate(startDate));
+        } else {
+            const sameMonth =
+                startDate.getUTCMonth() === previousDate.getUTCMonth() &&
+                startDate.getUTCFullYear() === previousDate.getUTCFullYear();
+
+            const sameYear =
+                startDate.getUTCFullYear() === previousDate.getUTCFullYear();
+
+            if (sameMonth) {
+                const firstDay = startDate.getUTCDate() === 1
+                    ? "1er"
+                    : startDate.getUTCDate();
+
+                groups.push(
+                    `Du ${firstDay} au ${formatDate(previousDate)}`
+                );
+            } else if (sameYear) {
+                groups.push(
+                    `Du ${formatDate(startDate, false)} au ${formatDate(previousDate)}`
+                );
+            } else {
+                groups.push(
+                    `Du ${formatDate(startDate)} au ${formatDate(previousDate)}`
+                );
+            }
+        }
+
+        startDate = currentDate;
+        previousDate = currentDate;
+    }
+
+    return groups.join(" • ");
+}
+%>
+
 <!-- HERO IMAGE -->
 <section class="hero-full">
 
-    <img 
-        src="/image/background.webp" 
+    <img
+        src="/image/background.webp"
         class="hero-bg"
         alt="Vallée du Parc"
         fetchpriority="high"
@@ -15,7 +118,7 @@
         <h1>Bienvenue à Vallée du Parc</h1>
 
         <p>
-            Votre destination montagne pour des aventures 
+            Votre destination montagne pour des aventures
             hivernales inoubliables.
         </p>
 
@@ -31,8 +134,8 @@
 <section class="quick-access">
 
     <a href="/tarifs" class="quick-card">
-        <img 
-            src="/image/billets.webp" 
+        <img
+            src="/image/billets.webp"
             alt="Billets"
             loading="lazy"
             decoding="async"
@@ -43,8 +146,8 @@
     </a>
 
     <a href="/horaires" class="quick-card">
-        <img 
-            src="/image/horaire.webp" 
+        <img
+            src="/image/horaire.webp"
             alt="Horaires"
             loading="lazy"
             decoding="async"
@@ -55,8 +158,8 @@
     </a>
 
     <a href="/ecole" class="quick-card">
-        <img 
-            src="/image/ecole.webp" 
+        <img
+            src="/image/ecole.webp"
             alt="École de ski"
             loading="lazy"
             decoding="async"
@@ -67,8 +170,8 @@
     </a>
 
     <a href="/evenements" class="quick-card">
-        <img 
-            src="/image/evenements.webp" 
+        <img
+            src="/image/evenements.webp"
             alt="Événements"
             loading="lazy"
             decoding="async"
@@ -79,8 +182,8 @@
     </a>
 
     <a href="/restauration" class="quick-card">
-        <img 
-            src="/image/restauration.webp" 
+        <img
+            src="/image/restauration.webp"
             alt="Restauration"
             loading="lazy"
             decoding="async"
@@ -89,10 +192,10 @@
         >
         <h3>Restauration</h3>
     </a>
-    
+
     <a href="/corpo" class="quick-card">
-        <img 
-            src="/image/corpo.webp" 
+        <img
+            src="/image/corpo.webp"
             alt="Corporatif"
             loading="lazy"
             decoding="async"
@@ -124,26 +227,17 @@
                     <article class="home-event-card">
 
                         <img
-                        src="<%= event.image || '/uploads/default.jpg' %>"
-                        alt="<%= event.title %>"
-                        class="home-event-image"
-                        loading="lazy"
-                        decoding="async"
+                            src="<%= event.image || '/uploads/default.jpg' %>"
+                            alt="<%= event.title %>"
+                            class="home-event-image"
+                            loading="lazy"
+                            decoding="async"
                         >
 
                         <div class="home-event-content">
 
                             <span class="event-date">
-                                <% if (event.dates && event.dates.length > 0) { %>
-                                    <% event.dates.forEach((date, index) => { %>
-                                        <%= new Date(date).toLocaleDateString('fr-CA', {
-                                            day: 'numeric',
-                                            month: 'long'
-                                        }) %><%= index < event.dates.length - 1 ? ' • ' : '' %>
-                                    <% }) %>
-                                    <% } else { %>
-                                        Date à venir
-                                    <% } %>
+                                <%= formatEventDates(event.dates) || 'Date à venir' %>
                             </span>
 
                             <h3><%= event.title %></h3>
@@ -175,133 +269,137 @@
     </div>
 
     <% if (typeof totalEvents !== 'undefined' && totalEvents > 3) { %>
+
         <div class="home-events-more">
             <a href="/evenements" class="btn-primary">
                 Voir tous les événements
             </a>
         </div>
+
     <% } %>
 
 
+    <!-- POPUP ANNONCE -->
     <% if (
-    typeof popupAnnouncement !== 'undefined' &&
-    popupAnnouncement &&
-    popupAnnouncement.isActive
+        typeof popupAnnouncement !== 'undefined' &&
+        popupAnnouncement &&
+        popupAnnouncement.isActive
     ) { %>
 
-    <div
-        class="announcement-popup-overlay"
-        id="announcementPopup"
-    >
+        <div
+            class="announcement-popup-overlay"
+            id="announcementPopup"
+        >
 
-        <div class="announcement-popup">
+            <div class="announcement-popup">
 
-            <!-- BOUTON FERMER -->
-
-            <button
-                class="announcement-close"
-                id="closeAnnouncement"
-                aria-label="Fermer"
-            >
-                ×
-            </button>
-
-
-            <!-- IMAGE -->
-
-            <% if (popupAnnouncement.imageUrl) { %>
-
-                <div class="announcement-image">
-
-                    <img
-                        src="<%= popupAnnouncement.imageUrl %>"
-                        alt="<%= popupAnnouncement.title %>"
-                    >
-
-                </div>
-
-            <% } %>
+                <!-- BOUTON FERMER -->
+                <button
+                    class="announcement-close"
+                    id="closeAnnouncement"
+                    aria-label="Fermer"
+                >
+                    ×
+                </button>
 
 
-            <!-- CONTENU -->
+                <!-- IMAGE -->
+                <% if (popupAnnouncement.imageUrl) { %>
 
-            <div class="announcement-content">
+                    <div class="announcement-image">
 
-                <h2>
-                    <%= popupAnnouncement.title %>
-                </h2>
+                        <img
+                            src="<%= popupAnnouncement.imageUrl %>"
+                            alt="<%= popupAnnouncement.title %>"
+                        >
 
-
-                
-<div class="announcement-message">
-    <%
-        const formattedMessage = popupAnnouncement.message.replace(
-            /(\d{4}-\d{2}-\d{2}(?:\s*,\s*\d{4}-\d{2}-\d{2})+)/g,
-            (match) => {
-                const dates = match.split(',').map(date => {
-                    const [year, month, day] = date.trim().split('-').map(Number);
-                    return new Date(year, month - 1, day);
-                });
-
-                const formatDate = (date, includeYear = false) => {
-                    const day = date.getDate();
-                    const month = date.toLocaleDateString('fr-CA', {
-                        month: 'long'
-                    });
-                    const year = includeYear ? ` ${date.getFullYear()}` : '';
-
-                    return `${day === 1 ? '1er' : day} ${month}${year}`;
-                };
-
-                const isConsecutive = dates.every((date, index) => {
-                    if (index === 0) return true;
-
-                    const previous = dates[index - 1];
-                    const expected = new Date(
-                        previous.getFullYear(),
-                        previous.getMonth(),
-                        previous.getDate() + 1
-                    );
-
-                    return date.getTime() === expected.getTime();
-                });
-
-                if (!isConsecutive) return match;
-
-                const firstDate = dates[0];
-                const lastDate = dates[dates.length - 1];
-
-                return `Du ${formatDate(firstDate)} au ${formatDate(lastDate, true)}`;
-            }
-        );
-    %>
-
-    <%- formattedMessage.replace(/\n/g, '<br>') %>
-</div>
-
-
-
-                <% if (
-                    popupAnnouncement.buttonText &&
-                    popupAnnouncement.buttonLink
-                ) { %>
-
-                    <a
-                        href="<%= popupAnnouncement.buttonLink %>"
-                        class="announcement-button"
-                    >
-                        <%= popupAnnouncement.buttonText %>
-                    </a>
+                    </div>
 
                 <% } %>
+
+
+                <!-- CONTENU -->
+                <div class="announcement-content">
+
+                    <h2>
+                        <%= popupAnnouncement.title %>
+                    </h2>
+
+                    <div class="announcement-message">
+
+                        <%
+                            const formattedMessage = (popupAnnouncement.message || "").replace(
+                                /(\d{4}-\d{2}-\d{2}(?:\s*,\s*\d{4}-\d{2}-\d{2})+)/g,
+                                (match) => {
+                                    const dates = match.split(',').map(date => {
+                                        const [year, month, day] = date.trim().split('-').map(Number);
+                                        return new Date(year, month - 1, day);
+                                    });
+
+                                    const formatDate = (date, includeYear = false) => {
+                                        const day = date.getDate();
+
+                                        const month = date.toLocaleDateString('fr-CA', {
+                                            month: 'long'
+                                        });
+
+                                        const year = includeYear
+                                            ? ` ${date.getFullYear()}`
+                                            : '';
+
+                                        return `${day === 1 ? '1er' : day} ${month}${year}`;
+                                    };
+
+                                    const isConsecutive = dates.every((date, index) => {
+                                        if (index === 0) return true;
+
+                                        const previous = dates[index - 1];
+
+                                        const expected = new Date(
+                                            previous.getFullYear(),
+                                            previous.getMonth(),
+                                            previous.getDate() + 1
+                                        );
+
+                                        return date.getTime() === expected.getTime();
+                                    });
+
+                                    if (!isConsecutive) return match;
+
+                                    const firstDate = dates[0];
+                                    const lastDate = dates[dates.length - 1];
+
+                                    return `Du ${formatDate(firstDate)} au ${formatDate(lastDate, true)}`;
+                                }
+                            );
+                        %>
+
+                        <%- formattedMessage.replace(/\n/g, '<br>') %>
+
+                    </div>
+
+
+                    <% if (
+                        popupAnnouncement.buttonText &&
+                        popupAnnouncement.buttonLink
+                    ) { %>
+
+                        <a
+                            href="<%= popupAnnouncement.buttonLink %>"
+                            class="announcement-button"
+                        >
+                            <%= popupAnnouncement.buttonText %>
+                        </a>
+
+                    <% } %>
+
+                </div>
 
             </div>
 
         </div>
 
-    </div>
-
-<% } %>
+    <% } %>
 
 </section>
 
@@ -388,6 +486,7 @@
 </section>
 
 
+<!-- SCRIPT COMMANDITAIRES -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -404,7 +503,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let visibleItems = getVisibleItems();
 
-    for (let i = 0; i < visibleItems; i++) {
+    for (let i = 0; i < visibleItems && i < items.length; i++) {
         const clone = items[i].cloneNode(true);
         track.appendChild(clone);
     }
@@ -412,25 +511,35 @@ document.addEventListener("DOMContentLoaded", function () {
     items = document.querySelectorAll(".partner-item");
 
     window.movePartners = function(direction) {
+
         const itemWidth = items[0].offsetWidth;
 
         currentPartner += direction;
 
         track.style.transition = "transform 0.5s ease";
+
         track.style.transform =
             `translateX(-${currentPartner * itemWidth}px)`;
 
         if (currentPartner >= items.length - visibleItems) {
+
             setTimeout(() => {
+
                 track.style.transition = "none";
+
                 currentPartner = 0;
+
                 track.style.transform = "translateX(0px)";
+
             }, 500);
         }
 
         if (currentPartner < 0) {
+
             currentPartner = items.length - visibleItems - 1;
+
             track.style.transition = "none";
+
             track.style.transform =
                 `translateX(-${currentPartner * itemWidth}px)`;
         }
@@ -443,6 +552,8 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+
+<!-- SCRIPT POPUP -->
 <script>
 
     const announcementPopup =
@@ -451,8 +562,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const closeAnnouncement =
         document.getElementById('closeAnnouncement');
 
-
-    if (closeAnnouncement) {
+    if (closeAnnouncement && announcementPopup) {
 
         closeAnnouncement.addEventListener('click', () => {
 
