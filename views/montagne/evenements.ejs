@@ -1,160 +1,36 @@
-<section class="events-page">
 
-    <div class="events-header">
-        <span>CALENDRIER</span>
-        <h1>Événements</h1>
-        <p>Consultez les activités à venir et revoyez les événements passés de Vallée du Parc.</p>
-    </div>
-
-    <script id="calendarEventsData" type="application/json">
-        <%- JSON.stringify(allEvents || []) %>
-    </script>
-
-    <!-- CALENDRIER ÉVÉNEMENTS À VENIR -->
-    <section class="events-calendar-section">
-
-        <div class="calendar-top">
-            <button id="prevMonth" type="button">‹</button>
-            <h2 id="calendarTitle"></h2>
-            <button id="nextMonth" type="button">›</button>
-        </div>
-
-        <div class="calendar-grid calendar-days">
-            <div>Dim</div>
-            <div>Lun</div>
-            <div>Mar</div>
-            <div>Mer</div>
-            <div>Jeu</div>
-            <div>Ven</div>
-            <div>Sam</div>
-        </div>
-
-        <div class="calendar-grid" id="calendarGrid"></div>
-
-    </section>
-
-    <% if (adminUser && (adminUser.role === 'admin' || adminUser.role === 'evenement')) { %>
-            <a href="/admin-vdp/events" class="btn-primary">
-                Modifier les événements
-            </a>
-            <% } %>
-
-    <!-- ÉVÉNEMENTS PASSÉS -->
-    <section class="past-events-section">
-
-        <div class="section-title">
-            <span>ARCHIVES</span>
-            <h2>Tous les événements</h2>
-        </div>
-
-        <div class="events-grid past">
-
-            <% if (allEvents && allEvents.length > 0) { %>
-
-                <% allEvents.forEach(event => { %>
-
-                    <div class="event-card"
-                         data-title="<%= event.title %>"
-                         data-date="<%= event.dates && event.dates.length > 0 ? event.dates.map(date => new Date(date).toLocaleDateString('fr-CA') ).join(', ') : '' %>"
-                         data-description="<%= event.description || '' %>"
-                         data-image="<%= event.image || '/uploads/default.jpg' %>"
-                         data-link="<%= event.link || '' %>"
-                    >
-
-                        <div class="event-image">
-                            <img 
-                            src="<%= event.image || '/uploads/default.jpg' %>" 
-                            alt="<%= event.title %>"
-                            >
-                        </div>
-
-                        <div class="event-content">
-
-                            <span class="date">
-
-                                <%= formatEventDates(event.dates) %>
-                            </span>
-
-                            <h3><%= event.title %></h3>
-
-                            <p>
-                                <%= event.description ? event.description.substring(0, 100) : '' %>...
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                <% }) %>
-
-            <% } else { %>
-
-                <p class="no-event">Aucune activité passée.</p>
-
-            <% } %>
-
-        </div>
-
-    </section>
-
-    <!-- MODAL -->
-    <div id="eventModal" class="event-modal">
-
-    <div class="event-modal-content">
-
-        <span class="close-modal">&times;</span>
-
-        <img id="modalImage" src="" alt="">
-
-        <h2 id="modalTitle"></h2>
-
-        <p id="modalDate"></p>
-
-        <p id="modalDescription"></p>
-
-        <a id="modalLink"
-           href="#"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="event-link"
-           style="display: none;">
-            En savoir plus
-        </a>
-
-    </div>
-
-</div>
-
-</section>
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-
+<%
+/* =========================================
+   FORMATAGE DES DATES POUR EJS
+========================================= */
 
 function formatEventDates(dates) {
+    if (!dates || !Array.isArray(dates) || dates.length === 0) {
+        return "";
+    }
 
-    if (!dates || dates.length === 0) return "";
-
-    // Convertir les dates en dates locales sans décalage de fuseau horaire
     const sortedDates = dates
         .filter(Boolean)
-        .map(date => {
-            const d = new Date(date);
+        .map(value => {
+            const date = new Date(value);
 
-            return new Date(
-                Date.UTC(
-                    d.getUTCFullYear(),
-                    d.getUTCMonth(),
-                    d.getUTCDate()
-                )
-            );
+            if (isNaN(date.getTime())) return null;
+
+            return new Date(Date.UTC(
+                date.getUTCFullYear(),
+                date.getUTCMonth(),
+                date.getUTCDate()
+            ));
         })
-        .sort((a, b) => a - b);
+        .filter(Boolean)
+        .sort((a, b) => a.getTime() - b.getTime());
 
-    // Supprimer les doublons
     const uniqueDates = sortedDates.filter((date, index, array) =>
-        index === 0 || date.getTime() !== array[index - 1].getTime()
+        index === 0 ||
+        date.getTime() !== array[index - 1].getTime()
     );
+
+    if (uniqueDates.length === 0) return "";
 
     function formatDate(date, includeYear = true) {
         const day = date.getUTCDate();
@@ -164,20 +40,16 @@ function formatEventDates(dates) {
             timeZone: "UTC"
         });
 
-        const year = includeYear
-            ? ` ${date.getUTCFullYear()}`
-            : "";
+        const year = includeYear ? ` ${date.getUTCFullYear()}` : "";
 
         return `${day === 1 ? "1er" : day} ${month}${year}`;
     }
 
-    // Regrouper les dates consécutives
     const groups = [];
     let start = uniqueDates[0];
     let previous = uniqueDates[0];
 
     for (let i = 1; i <= uniqueDates.length; i++) {
-
         const current = uniqueDates[i];
 
         const consecutive = current &&
@@ -219,7 +91,142 @@ function formatEventDates(dates) {
 
     return groups.join(" • ");
 }
+%>
 
+<section class="events-page">
+
+    <div class="events-header">
+        <span>CALENDRIER</span>
+        <h1>Événements</h1>
+        <p>Consultez les activités à venir et revoyez les événements passés de Vallée du Parc.</p>
+    </div>
+
+    <script id="calendarEventsData" type="application/json">
+        <%- JSON.stringify(allEvents || []) %>
+    </script>
+
+    <!-- CALENDRIER ÉVÉNEMENTS À VENIR -->
+    <section class="events-calendar-section">
+
+        <div class="calendar-top">
+            <button id="prevMonth" type="button">‹</button>
+            <h2 id="calendarTitle"></h2>
+            <button id="nextMonth" type="button">›</button>
+        </div>
+
+        <div class="calendar-grid calendar-days">
+            <div>Dim</div>
+            <div>Lun</div>
+            <div>Mar</div>
+            <div>Mer</div>
+            <div>Jeu</div>
+            <div>Ven</div>
+            <div>Sam</div>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+    </section>
+
+    <% if (adminUser && (adminUser.role === 'admin' || adminUser.role === 'evenement')) { %>
+        <a href="/admin-vdp/events" class="btn-primary">
+            Modifier les événements
+        </a>
+    <% } %>
+
+    <!-- ÉVÉNEMENTS PASSÉS -->
+    <section class="past-events-section">
+
+        <div class="section-title">
+            <span>ARCHIVES</span>
+            <h2>Tous les événements</h2>
+        </div>
+
+        <div class="events-grid past">
+
+            <% if (allEvents && allEvents.length > 0) { %>
+
+                <% allEvents.forEach(event => { %>
+
+                    <div class="event-card"
+                         data-title="<%= event.title %>"
+                         data-date="<%= formatEventDates(event.dates) %>"
+                         data-description="<%= event.description || '' %>"
+                         data-image="<%= event.image || '/uploads/default.jpg' %>"
+                         data-link="<%= event.link || '' %>"
+                    >
+
+                        <div class="event-image">
+                            <img
+                                src="<%= event.image || '/uploads/default.jpg' %>"
+                                alt="<%= event.title %>"
+                            >
+                        </div>
+
+                        <div class="event-content">
+
+                            <span class="date">
+                                <%= formatEventDates(event.dates) %>
+                            </span>
+
+                            <h3><%= event.title %></h3>
+
+                            <p>
+                                <%= event.description ? event.description.substring(0, 100) : '' %>...
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                <% }) %>
+
+            <% } else { %>
+
+                <p class="no-event">Aucune activité passée.</p>
+
+            <% } %>
+
+        </div>
+
+    </section>
+
+    <!-- MODAL -->
+    <div id="eventModal" class="event-modal">
+
+        <div class="event-modal-content">
+
+            <span class="close-modal">&times;</span>
+
+            <img id="modalImage" src="" alt="">
+
+            <h2 id="modalTitle"></h2>
+
+            <p id="modalDate"></p>
+
+            <p id="modalDescription"></p>
+
+            <a id="modalLink"
+               href="#"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="event-link"
+               style="display: none;">
+                En savoir plus
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    /* =========================================
+       DONNÉES DES ÉVÉNEMENTS
+    ========================================= */
 
     const calendarEvents = JSON.parse(
         document.getElementById("calendarEventsData").textContent || "[]"
@@ -253,30 +260,29 @@ function formatEventDates(dates) {
 
     function getEventDates(event) {
 
-    if (!event.dates) {
-        return [];
+        if (!event.dates) {
+            return [];
+        }
+
+        const dates = Array.isArray(event.dates)
+            ? event.dates
+            : [event.dates];
+
+        return dates
+            .filter(date => date)
+            .map(date => {
+
+                const eventDate = new Date(date);
+
+                return new Date(
+                    eventDate.getUTCFullYear(),
+                    eventDate.getUTCMonth(),
+                    eventDate.getUTCDate()
+                );
+
+            })
+            .filter(date => !isNaN(date.getTime()));
     }
-
-    const dates = Array.isArray(event.dates)
-        ? event.dates
-        : [event.dates];
-
-    return dates
-        .filter(date => date)
-        .map(date => {
-
-            const eventDate = new Date(date);
-
-            return new Date(
-                eventDate.getUTCFullYear(),
-                eventDate.getUTCMonth(),
-                eventDate.getUTCDate()
-            );
-
-        })
-        .filter(date => !isNaN(date.getTime()));
-
-}
 
 
     /* =========================================
@@ -285,16 +291,124 @@ function formatEventDates(dates) {
 
     function formatEventDate(date) {
 
-    return date.toLocaleDateString(
-        "fr-CA",
-        {
-            year: "numeric",
-            month: "long",
-            day: "numeric"
-        }
-    );
+        return date.toLocaleDateString(
+            "fr-CA",
+            {
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            }
+        );
+    }
 
-}
+
+    /* =========================================
+       FORMATAGE DES DATES POUR LE NAVIGATEUR
+       (CALENDRIER ET MODAL)
+    ========================================= */
+
+    function formatCalendarEventDates(dates) {
+
+        if (!dates || !Array.isArray(dates) || dates.length === 0) {
+            return "";
+        }
+
+        const sortedDates = dates
+            .filter(Boolean)
+            .map(value => {
+                const date = new Date(value);
+
+                if (isNaN(date.getTime())) return null;
+
+                return new Date(Date.UTC(
+                    date.getUTCFullYear(),
+                    date.getUTCMonth(),
+                    date.getUTCDate()
+                ));
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.getTime() - b.getTime());
+
+        const uniqueDates = sortedDates.filter((date, index, array) =>
+            index === 0 ||
+            date.getTime() !== array[index - 1].getTime()
+        );
+
+        if (uniqueDates.length === 0) return "";
+
+        function formatDate(date, includeYear = true) {
+
+            const day = date.getUTCDate();
+
+            const month = date.toLocaleDateString("fr-CA", {
+                month: "long",
+                timeZone: "UTC"
+            });
+
+            const year = includeYear
+                ? ` ${date.getUTCFullYear()}`
+                : "";
+
+            return `${day === 1 ? "1er" : day} ${month}${year}`;
+        }
+
+        const groups = [];
+
+        let start = uniqueDates[0];
+        let previous = uniqueDates[0];
+
+        for (let i = 1; i <= uniqueDates.length; i++) {
+
+            const current = uniqueDates[i];
+
+            const consecutive = current &&
+                current.getTime() - previous.getTime() === 86400000;
+
+            if (consecutive) {
+                previous = current;
+                continue;
+            }
+
+            if (start.getTime() === previous.getTime()) {
+
+                groups.push(formatDate(start));
+
+            } else {
+
+                const sameMonth =
+                    start.getUTCMonth() === previous.getUTCMonth() &&
+                    start.getUTCFullYear() === previous.getUTCFullYear();
+
+                const sameYear =
+                    start.getUTCFullYear() === previous.getUTCFullYear();
+
+                if (sameMonth) {
+
+                    groups.push(
+                        `Du ${start.getUTCDate() === 1 ? "1er" : start.getUTCDate()} au ${formatDate(previous)}`
+                    );
+
+                } else if (sameYear) {
+
+                    groups.push(
+                        `Du ${formatDate(start, false)} au ${formatDate(previous)}`
+                    );
+
+                } else {
+
+                    groups.push(
+                        `Du ${formatDate(start)} au ${formatDate(previous)}`
+                    );
+
+                }
+            }
+
+            start = current;
+            previous = current;
+        }
+
+        return groups.join(" • ");
+    }
 
 
     /* =========================================
@@ -321,14 +435,14 @@ function formatEventDates(dates) {
         document.getElementById("modalTitle").textContent =
             item.dataset.title || "";
 
-            const event = calendarEvents.find(e =>
+        const event = calendarEvents.find(e =>
             e.title === item.dataset.title
         );
 
         document.getElementById("modalDate").textContent =
-        event
-        ? formatEventDates(event.dates)
-        : item.dataset.date || "";
+            event
+                ? formatCalendarEventDates(event.dates)
+                : item.dataset.date || "";
 
         document.getElementById("modalDescription").textContent =
             item.dataset.description || "";
@@ -336,16 +450,20 @@ function formatEventDates(dates) {
         document.getElementById("modalImage").src =
             item.dataset.image || "/uploads/default.jpg";
 
-            // Lien de l'événement
+        // Lien de l'événement
 
         const modalLink = document.getElementById("modalLink");
 
         if (item.dataset.link) {
+
             modalLink.href = item.dataset.link;
             modalLink.style.display = "inline-block";
+
         } else {
+
             modalLink.href = "#";
             modalLink.style.display = "none";
+
         }
 
         modal.style.display = "flex";
@@ -363,13 +481,10 @@ function formatEventDates(dates) {
             .forEach(item => {
 
                 item.onclick = () => {
-
                     openEventModal(item);
-
                 };
 
             });
-
     }
 
 
@@ -421,38 +536,29 @@ function formatEventDates(dates) {
 
         const eventsByDate = {};
 
-
         calendarEvents.forEach(event => {
 
-    const eventDates =
-        getEventDates(event);
+            const eventDates = getEventDates(event);
 
+            eventDates.forEach(eventDate => {
 
-    eventDates.forEach(eventDate => {
+                const key = formatDateKey(eventDate);
 
-        const key =
-            formatDateKey(eventDate);
+                if (!eventsByDate[key]) {
+                    eventsByDate[key] = [];
+                }
 
+                eventsByDate[key].push({
 
-        if (!eventsByDate[key]) {
+                    ...event,
 
-            eventsByDate[key] = [];
+                    calendarDate: eventDate
 
-        }
+                });
 
-
-        eventsByDate[key].push({
-
-            ...event,
-
-            calendarDate:
-                eventDate
+            });
 
         });
-
-    });
-
-});
 
 
         /* =========================================
@@ -481,15 +587,11 @@ function formatEventDates(dates) {
             day++
         ) {
 
-            const date =
-                new Date(year, month, day);
+            const date = new Date(year, month, day);
 
-            const key =
-                formatDateKey(date);
+            const key = formatDateKey(date);
 
-            const dayEvents =
-                eventsByDate[key] || [];
-
+            const dayEvents = eventsByDate[key] || [];
 
             let eventsHTML = "";
 
@@ -498,31 +600,25 @@ function formatEventDates(dates) {
 
             dayEvents.forEach(event => {
 
-                const eventDate =
-                    formatEventDate(
-                        event.calendarDate
-                    );
+                const eventDate = formatEventDate(
+                    event.calendarDate
+                );
 
-                const eventTitle =
-                    escapeHtml(
-                        event.title || "Événement"
-                    );
+                const eventTitle = escapeHtml(
+                    event.title || "Événement"
+                );
 
-                const eventDescription =
-                    escapeHtml(
-                        event.description || ""
-                    );
+                const eventDescription = escapeHtml(
+                    event.description || ""
+                );
 
-                const eventImage =
-                    escapeHtml(
-                        event.image || "/uploads/default.jpg"
-                    );
+                const eventImage = escapeHtml(
+                    event.image || "/uploads/default.jpg"
+                );
 
-                const eventLink =
-                    escapeHtml(
-                        event.link || ""
-                    );
-
+                const eventLink = escapeHtml(
+                    event.link || ""
+                );
 
                 eventsHTML += `
 
@@ -626,9 +722,7 @@ function formatEventDates(dates) {
     window.addEventListener("click", event => {
 
         if (event.target === modal) {
-
             modal.style.display = "none";
-
         }
 
     });
