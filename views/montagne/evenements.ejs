@@ -71,26 +71,8 @@
                         <div class="event-content">
 
                             <span class="date">
-                                <% if (event.dates && event.dates.length > 0) { %>
 
-                                    <% event.dates.forEach((date, index) => { %>
-
-                                        <%= new Date(date).toLocaleDateString(
-                                            'fr-CA',
-                                            {
-                                                year: 'numeric',
-                                                month: 'long',
-                                                day: 'numeric'
-                                            }
-                                            ) %>
-
-                                            <% if (index < event.dates.length - 1) { %>
-                                                <br>
-                                                <% } %>
-
-                                                <% }) %>
-
-                                                <% } %>
+                                <%= formatEventDates(event.dates) %>
                             </span>
 
                             <h3><%= event.title %></h3>
@@ -339,8 +321,14 @@ function formatEventDates(dates) {
         document.getElementById("modalTitle").textContent =
             item.dataset.title || "";
 
+            const event = calendarEvents.find(e =>
+            e.title === item.dataset.title
+        );
+
         document.getElementById("modalDate").textContent =
-            item.dataset.date || "";
+        event
+        ? formatEventDates(event.dates)
+        : item.dataset.date || "";
 
         document.getElementById("modalDescription").textContent =
             item.dataset.description || "";
