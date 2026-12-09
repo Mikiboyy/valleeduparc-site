@@ -232,9 +232,53 @@
                 </h2>
 
 
-                <div class="announcement-message">
-                    <%- popupAnnouncement.message.replace(/\n/g, '<br>') %>
-                </div>
+                
+<div class="announcement-message">
+    <%
+        const formattedMessage = popupAnnouncement.message.replace(
+            /(\d{4}-\d{2}-\d{2}(?:\s*,\s*\d{4}-\d{2}-\d{2})+)/g,
+            (match) => {
+                const dates = match.split(',').map(date => {
+                    const [year, month, day] = date.trim().split('-').map(Number);
+                    return new Date(year, month - 1, day);
+                });
+
+                const formatDate = (date, includeYear = false) => {
+                    const day = date.getDate();
+                    const month = date.toLocaleDateString('fr-CA', {
+                        month: 'long'
+                    });
+                    const year = includeYear ? ` ${date.getFullYear()}` : '';
+
+                    return `${day === 1 ? '1er' : day} ${month}${year}`;
+                };
+
+                const isConsecutive = dates.every((date, index) => {
+                    if (index === 0) return true;
+
+                    const previous = dates[index - 1];
+                    const expected = new Date(
+                        previous.getFullYear(),
+                        previous.getMonth(),
+                        previous.getDate() + 1
+                    );
+
+                    return date.getTime() === expected.getTime();
+                });
+
+                if (!isConsecutive) return match;
+
+                const firstDate = dates[0];
+                const lastDate = dates[dates.length - 1];
+
+                return `Du ${formatDate(firstDate)} au ${formatDate(lastDate, true)}`;
+            }
+        );
+    %>
+
+    <%- formattedMessage.replace(/\n/g, '<br>') %>
+</div>
+
 
 
                 <% if (
