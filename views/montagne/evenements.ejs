@@ -148,6 +148,97 @@
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
+
+function formatEventDates(dates) {
+
+    if (!dates || dates.length === 0) return "";
+
+    // Convertir les dates en dates locales sans décalage de fuseau horaire
+    const sortedDates = dates
+        .filter(Boolean)
+        .map(date => {
+            const d = new Date(date);
+
+            return new Date(
+                Date.UTC(
+                    d.getUTCFullYear(),
+                    d.getUTCMonth(),
+                    d.getUTCDate()
+                )
+            );
+        })
+        .sort((a, b) => a - b);
+
+    // Supprimer les doublons
+    const uniqueDates = sortedDates.filter((date, index, array) =>
+        index === 0 || date.getTime() !== array[index - 1].getTime()
+    );
+
+    function formatDate(date, includeYear = true) {
+        const day = date.getUTCDate();
+
+        const month = date.toLocaleDateString("fr-CA", {
+            month: "long",
+            timeZone: "UTC"
+        });
+
+        const year = includeYear
+            ? ` ${date.getUTCFullYear()}`
+            : "";
+
+        return `${day === 1 ? "1er" : day} ${month}${year}`;
+    }
+
+    // Regrouper les dates consécutives
+    const groups = [];
+    let start = uniqueDates[0];
+    let previous = uniqueDates[0];
+
+    for (let i = 1; i <= uniqueDates.length; i++) {
+
+        const current = uniqueDates[i];
+
+        const consecutive = current &&
+            current.getTime() - previous.getTime() === 86400000;
+
+        if (consecutive) {
+            previous = current;
+            continue;
+        }
+
+        if (start.getTime() === previous.getTime()) {
+            groups.push(formatDate(start));
+        } else {
+            const sameMonth =
+                start.getUTCMonth() === previous.getUTCMonth() &&
+                start.getUTCFullYear() === previous.getUTCFullYear();
+
+            const sameYear =
+                start.getUTCFullYear() === previous.getUTCFullYear();
+
+            if (sameMonth) {
+                groups.push(
+                    `Du ${start.getUTCDate() === 1 ? "1er" : start.getUTCDate()} au ${formatDate(previous)}`
+                );
+            } else if (sameYear) {
+                groups.push(
+                    `Du ${formatDate(start, false)} au ${formatDate(previous)}`
+                );
+            } else {
+                groups.push(
+                    `Du ${formatDate(start)} au ${formatDate(previous)}`
+                );
+            }
+        }
+
+        start = current;
+        previous = current;
+    }
+
+    return groups.join(" • ");
+}
+
+
     const calendarEvents = JSON.parse(
         document.getElementById("calendarEventsData").textContent || "[]"
     );
