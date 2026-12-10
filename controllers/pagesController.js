@@ -9,6 +9,7 @@ const salleFormRoutes = require('../routes/salleFormRoutes');
 const FAQ = require('../models/Faq');
 const PopupAnnouncement = require('../models/PopupAnnouncement');
 const Promotion = require('../models/Promotion');
+const crypto = require('crypto');
 
 /* PAGE ACCUEIL */
 
@@ -460,8 +461,15 @@ exports.info_carrieres = (req, res) => {
 };
 
 exports.contact = (req, res) => {
+    const ts = Date.now().toString();
+    const sig = crypto
+        .createHmac('sha256', process.env.SESSION_SECRET)
+        .update(ts)
+        .digest('hex');
+
     res.render('communication/contact', {
-        title: "Contact"
+        title: "Contact",
+        formToken: `${ts}.${sig}`
     });
 };
 

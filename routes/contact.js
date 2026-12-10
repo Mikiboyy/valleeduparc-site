@@ -43,6 +43,22 @@ function redirectError(res, message) {
     );
 }
 
+function isValidFormToken(token) {
+    if (typeof token !== 'string' || !token.includes('.')) return false;
+
+    const [ts, sig] = token.split('.');
+    const expected = crypto
+        .createHmac('sha256', process.env.SESSION_SECRET)
+        .update(ts)
+        .digest('hex');
+
+    if (!sig || sig.length !== expected.length) return false;
+    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false;
+
+    const age = Date.now() - Number(ts);
+    return age >= 4000 && age <= 2 * 60 * 60 * 1000; // entre 4 secondes et 2 heures
+}
+
 /* =========================
    FORMULAIRE CONTACT
 ========================= */
@@ -70,6 +86,11 @@ router.post('/', contactLimiter, async (req, res) => {
             return res.redirect(
                 '/contact?success=Votre%20message%20a%20été%20envoyé%20avec%20succès.'
             );
+        }
+
+                if (!isValidFormToken(body.formToken)) {
+            console.log('Spam bloqué : envoi trop rapide ou sans jeton.');
+            return res.redirect('/contact?success=1');
         }
 
         /* =========================
@@ -151,6 +172,14 @@ router.post('/', contactLimiter, async (req, res) => {
             /casino/i,
             /viagra/i,
             /cool\s*hacker/i,
+            /telegra\.ph/i,
+            /mailersend/i,
+            /\$\s?\d{1,3}(,\d{3}){2,}/,
+            /earn\s+\$/i,
+            /per\s+month/i,
+            /bitcoin|btc|forex|invest(ment)?\s+plan/i,
+            /seo\s+(service|ranking)/i,
+            /backlinks?/i,
 
             /<\s*script/i,
             /<\s*a[\s>]/i,
@@ -166,9 +195,14 @@ router.post('/', contactLimiter, async (req, res) => {
             /https?:\/\/[^\s<>"']+/gi
         ) || [];
 
-        const tooManyLinks = urlMatches.length >= 3;
+                const tooManyLinks =
+            urlMatches.length >= 1 ||
+            /www\.|\.(ph|ru|click|xyz|top)\b/i.test(contenu);
 
-        if (isSpam || tooManyLinks) {
+            const allCapsSubject = subject.length > 15 && 
+            subject === subject.toUpperCase() && /[A-Z]/.test(subject);
+
+            if (isSpam || tooManyLinks || allCapsSubject) {
             console.log('Message de spam bloqué.');
 
             // Réponse volontairement identique à une réussite.
