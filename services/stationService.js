@@ -22,6 +22,11 @@ async function updateSnowConditions() {
             }
         });
 
+        console.log(
+            '========== XML MANEIGE REÇU ==========',
+            response.data
+        );
+
 
         const $ = cheerio.load(
             response.data,
@@ -90,7 +95,10 @@ async function updateSnowConditions() {
             {
                 stationId: '49'
             },
-            conditions,
+            {
+                ...conditions,
+                updatedAtManeige: new Date()
+            },
             {
                 upsert: true,
                 new: true,
