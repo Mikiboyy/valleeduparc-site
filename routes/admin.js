@@ -3254,7 +3254,13 @@ router.post(
 
                     const closed = entry.closed === 'true';
 
-                    if (!entry.date) {
+                    const isSeason = index === 0;
+                    
+                    if (isSeason && !entry.day) {
+                        throw new Error('Un jour de semaine est obligatoire.');
+                    }
+                    
+                    if (!isSeason && !entry.date) {
                         throw new Error('Une date est obligatoire.');
                     }
 
@@ -3266,6 +3272,7 @@ router.post(
                     }
 
                     return {
+                        day: isSeason ? entry.day : '',
                         date: entry.date,
                         openTime: closed ? '' : entry.openTime,
                         closeTime: closed ? '' : entry.closeTime,

@@ -1,96 +1,154 @@
+
 <section class="schedule-page">
 
     <div class="schedule-header">
+
         <h1>Horaires</h1>
 
         <div class="schedule-intro-box">
+
             <p>
-                Envie de profiter de la montagne aujourd’hui? Excellent choix! Avant de prendre la route, 
-                pensez toutefois à consulter nos heures d’ouverture. Celles-ci peuvent varier selon la période 
-                de la saison — début d’hiver, vacances des fêtes, relâche ou printemps — ainsi que selon les 
-                conditions météo. Un rapide coup d’œil à l’horaire vous permettra de planifier votre sortie en 
+                Envie de profiter de la montagne aujourd’hui? Excellent choix! Avant de prendre la route,
+                pensez toutefois à consulter nos heures d’ouverture. Celles-ci peuvent varier selon la période
+                de la saison — début d’hiver, vacances des fêtes, relâche ou printemps — ainsi que selon les
+                conditions météo. Un rapide coup d’œil à l’horaire vous permettra de planifier votre sortie en
                 toute tranquillité… et de profiter pleinement de votre journée sur les pistes.
             </p>
+
         </div>
+
     </div>
+
 
     <div class="schedule-layout">
 
         <!-- COLONNE GAUCHE -->
-        
-<div class="schedule-left">
 
-    <% schedules.forEach(schedule => { %>
+        <div class="schedule-left">
 
-        <div class="schedule-item">
+            <% schedules.forEach((schedule, index) => { %>
 
-            <div class="schedule-title">
+                <div class="schedule-item">
 
-                <span>
-                    <%= schedule.title %>
-                </span>
+                    <div class="schedule-title">
 
-                <span class="toggle">+</span>
+                        <span>
+                            <%= schedule.title %>
+                        </span>
 
-            </div>
+                        <span class="toggle">+</span>
 
-            <div class="schedule-content">
+                    </div>
 
-                <% if (schedule.period) { %>
 
-                    <p>
-                        <%= schedule.period %>
-                    </p>
+                    <div class="schedule-content">
 
-                <% } %>
+                        <% if (schedule.period) { %>
 
-                <div class="schedule-table">
+                            <p>
+                                <%= schedule.period %>
+                            </p>
 
-                    <% schedule.entries.forEach(entry => { %>
+                        <% } %>
 
-                        <div>
-                            <%= entry.label %>
+
+                        <div class="schedule-table">
+
+                            <% schedule.entries.forEach(entry => { %>
+
+                                <!-- NOM DU JOUR OU DATE -->
+
+                                <div>
+
+                                    <% if (index === 0) { %>
+
+                                        <%= entry.day %>
+
+                                    <% } else { %>
+
+                                        <%= entry.date
+                                            ? new Date(entry.date + 'T12:00:00').toLocaleDateString('fr-CA', {
+                                                weekday: 'long',
+                                                day: 'numeric',
+                                                month: 'long'
+                                            })
+                                            : '' %>
+
+                                    <% } %>
+
+                                </div>
+
+
+                                <!-- HEURES -->
+
+                                <div>
+
+                                    <% if (entry.closed) { %>
+
+                                        Fermé
+
+                                    <% } else { %>
+
+                                        <%= entry.openTime %> à <%= entry.closeTime %>
+
+                                    <% } %>
+
+                                </div>
+
+                            <% }); %>
+
                         </div>
 
-                        <div>
-                            <%= entry.hours %>
-                        </div>
-
-                    <% }); %>
+                    </div>
 
                 </div>
 
-            </div>
+            <% }); %>
 
         </div>
 
-    <% }); %>
-
-</div>
-
 
         <!-- IMAGE DROITE -->
-         <div class="schedule-right">
-            <img src="/image/photo-horaire.webp" alt="Ski Vallée du Parc">
+
+        <div class="schedule-right">
+
+            <img
+                src="/image/photo-horaire.webp"
+                alt="Ski Vallée du Parc"
+            >
+
         </div>
 
     </div>
 
 </section>
 
+
+<!-- SCRIPT ACCORDÉON -->
+
 <script>
+
 document.querySelectorAll(".schedule-title").forEach(title => {
+
     title.addEventListener("click", () => {
+
         const content = title.nextElementSibling;
         const toggle = title.querySelector(".toggle");
 
         if (content.style.display === "block") {
+
             content.style.display = "none";
             toggle.textContent = "+";
+
         } else {
+
             content.style.display = "block";
             toggle.textContent = "−";
+
         }
+
     });
+
 });
+
 </script>

@@ -24,6 +24,11 @@ const scheduleSchema = new mongoose.Schema(
 
                     entries: [
                         {
+                            day: {
+                                type: String,
+                                default: ''
+                            },
+
                             date: {
                                 type: String,
                                 required: true

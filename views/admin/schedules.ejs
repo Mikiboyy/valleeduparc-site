@@ -37,7 +37,7 @@
                 ">
 
                     <h3>
-                        Horaire <%= index + 1 %>
+                        <%= section.title || ('Horaire ' + (index + 1)) %>
                     </h3>
 
                     <label>
@@ -47,7 +47,7 @@
                     <input
                         type="text"
                         name="sections[<%= index %>][title]"
-                        value="<%= section.title %>"
+                        value="<%= section.title || '' %>"
                         required
                     >
 
@@ -58,77 +58,143 @@
                     <input
                         type="text"
                         name="sections[<%= index %>][period]"
-                        value="<%= section.period %>"
+                        value="<%= section.period || '' %>"
                         placeholder="Ex. Du 23 décembre au 3 janvier"
                     >
 
-                   
-                    <label>Dates et heures</label>
+                    <label>
+                        Dates et heures
+                    </label>
 
-                    <% section.entries.forEach((entry, entryIndex) => { %>
+                    <% (section.entries || []).forEach((entry, entryIndex) => { %>
 
                         <div class="schedule-admin-entry">
 
+                            <% if (index === 0) { %>
+
+                                <!-- HORAIRE SAISON : JOUR DE SEMAINE -->
+
+                                <div class="schedule-admin-field">
+
+                                    <label>
+                                        Jour
+                                    </label>
+
+                                    <select
+                                        name="sections[<%= index %>][entries][<%= entryIndex %>][day]"
+                                        required
+                                    >
+
+                                        <% [
+                                            'Lundi',
+                                            'Mardi',
+                                            'Mercredi',
+                                            'Jeudi',
+                                            'Vendredi',
+                                            'Samedi',
+                                            'Dimanche'
+                                        ].forEach(day => { %>
+
+                                            <option
+                                                value="<%= day %>"
+                                                <%= entry.day === day ? 'selected' : '' %>
+                                            >
+                                                <%= day %>
+                                            </option>
+
+                                        <% }); %>
+
+                                    </select>
+
+                                </div>
+
+                            <% } else { %>
+
+                                <!-- FÊTES ET RELÂCHE : DATE PRÉCISE -->
+
+                                <div class="schedule-admin-field">
+
+                                    <label>
+                                        Date
+                                    </label>
+
+                                    <input
+                                        type="date"
+                                        name="sections[<%= index %>][entries][<%= entryIndex %>][date]"
+                                        value="<%= entry.date || '' %>"
+                                        required
+                                    >
+
+                                </div>
+
+                            <% } %>
+
+
+                            <!-- HEURE D'OUVERTURE -->
+
                             <div class="schedule-admin-field">
 
-                                <label>Date</label>
+                                <label>
+                                    Ouverture
+                                </label>
 
                                 <input
-                                type="date"
-                                name="sections[<%= index %>][entries][<%= entryIndex %>][date]"
-                                value="<%= entry.date %>"
-                                required
+                                    type="time"
+                                    name="sections[<%= index %>][entries][<%= entryIndex %>][openTime]"
+                                    value="<%= entry.openTime || '' %>"
+                                    <%= entry.closed ? 'disabled' : 'required' %>
                                 >
 
                             </div>
 
+
+                            <!-- HEURE DE FERMETURE -->
+
                             <div class="schedule-admin-field">
 
-                                <label>Ouverture</label>
+                                <label>
+                                    Fermeture
+                                </label>
 
                                 <input
-                                type="time"
-                                name="sections[<%= index %>][entries][<%= entryIndex %>][openTime]"
-                                value="<%= entry.openTime %>"
-                                <%= entry.closed ? 'disabled' : 'required' %>
+                                    type="time"
+                                    name="sections[<%= index %>][entries][<%= entryIndex %>][closeTime]"
+                                    value="<%= entry.closeTime || '' %>"
+                                    <%= entry.closed ? 'disabled' : 'required' %>
                                 >
 
                             </div>
 
-                            <div class="schedule-admin-field">
 
-                                <label>Fermeture</label>
-
-                                <input
-                                type="time"
-                                name="sections[<%= index %>][entries][<%= entryIndex %>][closeTime]"
-                                value="<%= entry.closeTime %>"
-                                <%= entry.closed ? 'disabled' : 'required' %>
-                                >
-
-                            </div>
+                            <!-- JOURNÉE FERMÉE -->
 
                             <div class="schedule-admin-field">
 
                                 <label>
                                     <input
-                                    type="checkbox"
-                                    name="sections[<%= index %>][entries][<%= entryIndex %>][closed]"
-                                    value="true"
-                                    <%= entry.closed ? 'checked' : '' %>
+                                        type="checkbox"
+                                        name="sections[<%= index %>][entries][<%= entryIndex %>][closed]"
+                                        value="true"
+                                        <%= entry.closed ? 'checked' : '' %>
+                                        onchange="toggleScheduleClosed(this)"
                                     >
+
                                     Fermé
+
                                 </label>
 
                             </div>
 
                         </div>
 
-                        <% }); %>
+                    <% }); %>
 
                 </div>
 
             <% }); %>
+
+
+            <!-- ENREGISTREMENT -->
 
             <button
                 type="submit"
@@ -137,14 +203,39 @@
                 Enregistrer les horaires
             </button>
 
-            </form>
+        </form>
 
-            <br>
+        <br>
 
-            <a href="/admin-vdp">
-                Retour au tableau de bord
-            </a>
+        <a href="/admin-vdp">
+            Retour au tableau de bord
+        </a>
 
-        </div>
+    </div>
 
 </section>
+
+
+<script>
+
+function toggleScheduleClosed(checkbox) {
+
+    const container = checkbox.closest('.schedule-admin-entry');
+
+    const timeInputs = container.querySelectorAll('input[type="time"]');
+
+    timeInputs.forEach(input => {
+
+        input.disabled = checkbox.checked;
+
+        input.required = !checkbox.checked;
+
+        if (checkbox.checked) {
+            input.value = '';
+        }
+
+    });
+
+}
+
+</script>
