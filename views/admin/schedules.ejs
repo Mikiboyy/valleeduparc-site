@@ -1,18 +1,17 @@
 
 <section class="form-section">
-
     <div class="course-form">
 
         <h2>Gestion des horaires</h2>
 
         <p>
             Modifiez les dates et les heures d'ouverture
-            de la station.
+            de la station. Chaque section peut être enregistrée séparément.
         </p>
 
         <% if (success) { %>
             <p style="color:green;">
-                Horaires enregistrés avec succès !
+                Horaire enregistré avec succès !
             </p>
         <% } %>
 
@@ -22,49 +21,49 @@
             </p>
         <% } %>
 
-        <form
-            action="/admin-vdp/horaires"
-            method="POST"
-        >
+        <% schedule.sections.forEach((section, index) => { %>
 
-            <% schedule.sections.forEach((section, index) => { %>
-
-                <div style="
+            <form
+                action="/admin-vdp/horaires/<%= index %>"
+                method="POST"
+                class="schedule-admin-section"
+                style="
                     border:1px solid #ddd;
                     padding:20px;
                     margin-bottom:25px;
                     border-radius:10px;
-                ">
+                "
+            >
 
-                    <h3>
-                        <%= section.title || ('Horaire ' + (index + 1)) %>
-                    </h3>
+                <h3>
+                    <%= section.title || ('Horaire ' + (index + 1)) %>
+                </h3>
 
-                    <label>
-                        Titre
-                    </label>
+                <label>Titre</label>
 
-                    <input
-                        type="text"
-                        name="sections[<%= index %>][title]"
-                        value="<%= section.title || '' %>"
-                        required
-                    >
+                <input
+                    type="text"
+                    name="title"
+                    value="<%= section.title || '' %>"
+                    required
+                >
 
-                    <label>
-                        Période
-                    </label>
+                <label>Période</label>
 
-                    <input
-                        type="text"
-                        name="sections[<%= index %>][period]"
-                        value="<%= section.period || '' %>"
-                        placeholder="Ex. Du 23 décembre au 3 janvier"
-                    >
+                <input
+                    type="text"
+                    name="period"
+                    value="<%= section.period || '' %>"
+                    placeholder="Ex. Du 23 décembre au 3 janvier"
+                >
 
-                    <label>
-                        Dates et heures
-                    </label>
+                <h4>Dates et heures</h4>
+
+                <div
+                    class="schedule-admin-entries"
+                    data-section-index="<%= index %>"
+                    data-next-index="<%= (section.entries || []).length %>"
+                >
 
                     <% (section.entries || []).forEach((entry, entryIndex) => { %>
 
@@ -72,19 +71,13 @@
 
                             <% if (index === 0) { %>
 
-                                <!-- HORAIRE SAISON : JOUR DE SEMAINE -->
-
                                 <div class="schedule-admin-field">
-
-                                    <label>
-                                        Jour
-                                    </label>
+                                    <label>Jour</label>
 
                                     <select
-                                        name="sections[<%= index %>][entries][<%= entryIndex %>][day]"
+                                        name="entries[<%= entryIndex %>][day]"
                                         required
                                     >
-
                                         <% [
                                             'Lundi',
                                             'Mardi',
@@ -103,87 +96,66 @@
                                             </option>
 
                                         <% }); %>
-
                                     </select>
-
                                 </div>
 
                             <% } else { %>
 
-                                <!-- FÊTES ET RELÂCHE : DATE PRÉCISE -->
-
                                 <div class="schedule-admin-field">
-
-                                    <label>
-                                        Date
-                                    </label>
+                                    <label>Date</label>
 
                                     <input
                                         type="date"
-                                        name="sections[<%= index %>][entries][<%= entryIndex %>][date]"
+                                        name="entries[<%= entryIndex %>][date]"
                                         value="<%= entry.date || '' %>"
                                         required
                                     >
-
                                 </div>
 
                             <% } %>
 
-
-                            <!-- HEURE D'OUVERTURE -->
-
                             <div class="schedule-admin-field">
-
-                                <label>
-                                    Ouverture
-                                </label>
+                                <label>Ouverture</label>
 
                                 <input
                                     type="time"
-                                    name="sections[<%= index %>][entries][<%= entryIndex %>][openTime]"
+                                    name="entries[<%= entryIndex %>][openTime]"
                                     value="<%= entry.openTime || '' %>"
                                     <%= entry.closed ? 'disabled' : 'required' %>
                                 >
-
                             </div>
 
-
-                            <!-- HEURE DE FERMETURE -->
-
                             <div class="schedule-admin-field">
-
-                                <label>
-                                    Fermeture
-                                </label>
+                                <label>Fermeture</label>
 
                                 <input
                                     type="time"
-                                    name="sections[<%= index %>][entries][<%= entryIndex %>][closeTime]"
+                                    name="entries[<%= entryIndex %>][closeTime]"
                                     value="<%= entry.closeTime || '' %>"
                                     <%= entry.closed ? 'disabled' : 'required' %>
                                 >
-
                             </div>
 
-
-                            <!-- JOURNÉE FERMÉE -->
-
                             <div class="schedule-admin-field">
-
                                 <label>
                                     <input
                                         type="checkbox"
-                                        name="sections[<%= index %>][entries][<%= entryIndex %>][closed]"
+                                        name="entries[<%= entryIndex %>][closed]"
                                         value="true"
                                         <%= entry.closed ? 'checked' : '' %>
                                         onchange="toggleScheduleClosed(this)"
                                     >
-
                                     Fermé
-
                                 </label>
-
                             </div>
+
+                            <button
+                                type="button"
+                                class="btn-delete-schedule"
+                                onclick="removeScheduleEntry(this)"
+                            >
+                                Supprimer
+                            </button>
 
                         </div>
 
@@ -191,38 +163,171 @@
 
                 </div>
 
-            <% }); %>
+                <button
+                    type="button"
+                    class="btn-add-schedule"
+                    onclick="addScheduleEntry(this)"
+                >
+                    + Ajouter une case
+                </button>
 
+                <div style="margin-top:20px;">
 
-            <!-- ENREGISTREMENT -->
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                    >
+                        Enregistrer cet horaire
+                    </button>
 
-            <button
-                type="submit"
-                class="btn-primary"
-            >
-                Enregistrer les horaires
-            </button>
+                </div>
 
-        </form>
+            </form>
 
-        <br>
+        <% }); %>
 
         <a href="/admin-vdp">
             Retour au tableau de bord
         </a>
 
     </div>
-
 </section>
 
 
 <script>
 
+// Ajouter une nouvelle case
+function addScheduleEntry(button) {
+
+    const form = button.closest('.schedule-admin-section');
+
+    const container = form.querySelector(
+        '.schedule-admin-entries'
+    );
+
+    const sectionIndex = Number(
+        container.dataset.sectionIndex
+    );
+
+    const entryIndex = Number(
+        container.dataset.nextIndex
+    );
+
+    container.dataset.nextIndex = entryIndex + 1;
+
+    const entry = document.createElement('div');
+
+    entry.className = 'schedule-admin-entry';
+
+    let dateField = '';
+
+    if (sectionIndex === 0) {
+
+        dateField = `
+            <div class="schedule-admin-field">
+                <label>Jour</label>
+
+                <select
+                    name="entries[${entryIndex}][day]"
+                    required
+                >
+                    <option value="Lundi">Lundi</option>
+                    <option value="Mardi">Mardi</option>
+                    <option value="Mercredi">Mercredi</option>
+                    <option value="Jeudi">Jeudi</option>
+                    <option value="Vendredi">Vendredi</option>
+                    <option value="Samedi">Samedi</option>
+                    <option value="Dimanche">Dimanche</option>
+                </select>
+            </div>
+        `;
+
+    } else {
+
+        dateField = `
+            <div class="schedule-admin-field">
+                <label>Date</label>
+
+                <input
+                    type="date"
+                    name="entries[${entryIndex}][date]"
+                    required
+                >
+            </div>
+        `;
+
+    }
+
+    entry.innerHTML = `
+        ${dateField}
+
+        <div class="schedule-admin-field">
+            <label>Ouverture</label>
+
+            <input
+                type="time"
+                name="entries[${entryIndex}][openTime]"
+                required
+            >
+        </div>
+
+        <div class="schedule-admin-field">
+            <label>Fermeture</label>
+
+            <input
+                type="time"
+                name="entries[${entryIndex}][closeTime]"
+                required
+            >
+        </div>
+
+        <div class="schedule-admin-field">
+            <label>
+                <input
+                    type="checkbox"
+                    name="entries[${entryIndex}][closed]"
+                    value="true"
+                    onchange="toggleScheduleClosed(this)"
+                >
+                Fermé
+            </label>
+        </div>
+
+        <button
+            type="button"
+            class="btn-delete-schedule"
+            onclick="removeScheduleEntry(this)"
+        >
+            Supprimer
+        </button>
+    `;
+
+    container.appendChild(entry);
+}
+
+
+// Supprimer une case
+function removeScheduleEntry(button) {
+
+    const entry = button.closest('.schedule-admin-entry');
+
+    if (entry) {
+        entry.remove();
+    }
+
+}
+
+
+// Gérer l'option Fermé
 function toggleScheduleClosed(checkbox) {
 
-    const container = checkbox.closest('.schedule-admin-entry');
+    const container = checkbox.closest(
+        '.schedule-admin-entry'
+    );
 
-    const timeInputs = container.querySelectorAll('input[type="time"]');
+    const timeInputs = container.querySelectorAll(
+        'input[type="time"]'
+    );
 
     timeInputs.forEach(input => {
 

@@ -3184,35 +3184,52 @@ router.post(
 );
 
 
+
 /* =========================================================
    GESTION DES HORAIRES
 ========================================================= */
 
-// Page de gestion des horaires
+// Afficher la gestion des horaires
 router.get(
     '/horaires',
     requireRole('admin'),
     async (req, res) => {
-
         try {
-
             let schedule = await Schedule.findOne({
                 key: 'main'
             });
 
             if (!schedule) {
                 schedule = await Schedule.create({
-                    key: 'main'
+                    key: 'main',
+                    sections: [
+                        {
+                            title: 'Horaire saison',
+                            period: '',
+                            entries: []
+                        },
+                        {
+                            title: 'Horaire des fêtes',
+                            period: '',
+                            entries: []
+                        },
+                        {
+                            title: 'Horaire relâche',
+                            period: '',
+                            entries: []
+                        }
+                    ]
                 });
             }
 
             res.render('admin/schedules', {
                 title: 'Gestion des horaires',
-                schedule
+                schedule,
+                success: req.query.success === '1',
+                error: req.query.error === '1'
             });
 
         } catch (error) {
-
             console.error(
                 'Erreur chargement horaires admin :',
                 error
@@ -3221,111 +3238,107 @@ router.get(
             res.status(500).send(
                 'Erreur lors du chargement des horaires.'
             );
-
         }
-
     }
 );
 
 
-// Enregistrement des horaires
+// Enregistrer UNE section à la fois
 router.post(
-    '/horaires',
+    '/horaires/:sectionIndex',
     requireRole('admin'),
     async (req, res) => {
-
         try {
-
-            const sections = req.body.sections;
+            const sectionIndex = Number(req.params.sectionIndex);
 
             if (
-                !Array.isArray(sections) ||
-                sections.length !== 3
+                !Number.isInteger(sectionIndex) ||
+                sectionIndex < 0 ||
+                sectionIndex > 2
             ) {
-                throw new Error(
-                    'Les trois sections horaires sont obligatoires.'
-                );
+                throw new Error('Section invalide.');
             }
 
-            
-            const formattedSections = sections.map(section => {
+            const section = req.body;
 
-                const entries = (section.entries || []).map(entry => {
+            let entries = section.entries || [];
 
-                    const closed = entry.closed === 'true';
+            if (!Array.isArray(entries)) {
+                entries = [entries];
+            }
 
-                    const isSeason = index === 0;
-                    
-                    if (isSeason && !entry.day) {
-                        throw new Error('Un jour de semaine est obligatoire.');
-                    }
-                    
-                    if (!isSeason && !entry.date) {
-                        throw new Error('Une date est obligatoire.');
-                    }
+            const formattedEntries = entries.map(entry => {
+                const closed = entry.closed === 'true';
+                const isSeason = sectionIndex === 0;
 
-                    if (
-                        !closed &&
-                        (!entry.openTime || !entry.closeTime)
-                    ) {
-                        throw new Error('Les heures sont obligatoires.');
-                    }
+                if (isSeason && !entry.day) {
+                    throw new Error(
+                        'Un jour de semaine est obligatoire.'
+                    );
+                }
 
-                    return {
-                        day: isSeason ? entry.day : '',
-                        date: entry.date,
-                        openTime: closed ? '' : entry.openTime,
-                        closeTime: closed ? '' : entry.closeTime,
-                        closed
-                    };
+                if (!isSeason && !entry.date) {
+                    throw new Error(
+                        'Une date est obligatoire.'
+                    );
+                }
 
-                });
-
-                if (!section.title || entries.length === 0) {
-                    throw new Error('Chaque horaire doit contenir des journées.');
+                if (
+                    !closed &&
+                    (!entry.openTime || !entry.closeTime)
+                ) {
+                    throw new Error(
+                        'Les heures sont obligatoires.'
+                    );
                 }
 
                 return {
-                    title: section.title.trim(),
-                    period: (section.period || '').trim(),
-                    entries
+                    day: isSeason ? entry.day : '',
+                    date: isSeason ? '' : entry.date,
+                    openTime: closed ? '' : entry.openTime,
+                    closeTime: closed ? '' : entry.closeTime,
+                    closed
                 };
-
             });
 
+            if (!section.title || !section.title.trim()) {
+                throw new Error('Le titre est obligatoire.');
+            }
 
-            await Schedule.findOneAndUpdate(
-                { key: 'main' },
-                {
-                    $set: {
-                        sections: formattedSections
-                    }
-                },
-                {
-                    upsert: true,
-                    new: true,
-                    runValidators: true,
-                    setDefaultsOnInsert: true
-                }
-            );
+            const schedule = await Schedule.findOne({
+                key: 'main'
+            });
+
+            if (!schedule) {
+                throw new Error('Horaire introuvable.');
+            }
+
+            // Modifier uniquement la section sélectionnée
+            schedule.sections[sectionIndex].title =
+                section.title.trim();
+
+            schedule.sections[sectionIndex].period =
+                (section.period || '').trim();
+
+            schedule.sections[sectionIndex].entries =
+                formattedEntries;
+
+            await schedule.save();
 
             res.redirect(
                 '/admin-vdp/horaires?success=1'
             );
 
         } catch (error) {
-
             console.error(
-                'Erreur sauvegarde horaires :',
+                'Erreur sauvegarde horaire :',
                 error
             );
 
             res.redirect(
                 '/admin-vdp/horaires?error=1'
             );
-
         }
-
     }
 );
 

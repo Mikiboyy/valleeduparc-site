@@ -31,7 +31,7 @@ const scheduleSchema = new mongoose.Schema(
 
                             date: {
                                 type: String,
-                                required: true
+                                default: ''
                             },
 
                             openTime: {
