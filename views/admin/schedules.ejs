@@ -1,0 +1,106 @@
+
+<section class="form-section">
+
+    <div class="course-form">
+
+        <h2>Gestion des horaires</h2>
+
+        <p>
+            Modifiez les dates et les heures d'ouverture
+            de la station.
+        </p>
+
+        <% if (success) { %>
+            <p style="color:green;">
+                Horaires enregistrés avec succès !
+            </p>
+        <% } %>
+
+        <% if (error) { %>
+            <p style="color:red;">
+                Une erreur est survenue. Vérifiez les informations.
+            </p>
+        <% } %>
+
+        <form
+            action="/admin-vdp/horaires"
+            method="POST"
+        >
+
+            <% schedule.sections.forEach((section, index) => { %>
+
+                <div style="
+                    border:1px solid #ddd;
+                    padding:20px;
+                    margin-bottom:25px;
+                    border-radius:10px;
+                ">
+
+                    <h3>
+                        Horaire <%= index + 1 %>
+                    </h3>
+
+                    <label>
+                        Titre
+                    </label>
+
+                    <input
+                        type="text"
+                        name="sections[<%= index %>][title]"
+                        value="<%= section.title %>"
+                        required
+                    >
+
+                    <label>
+                        Période
+                    </label>
+
+                    <input
+                        type="text"
+                        name="sections[<%= index %>][period]"
+                        value="<%= section.period %>"
+                        placeholder="Ex. Du 23 décembre au 3 janvier"
+                    >
+
+                    <label>
+                        Dates et heures
+                    </label>
+
+                    <textarea
+                        name="sections[<%= index %>][entriesText]"
+                        rows="<%= Math.max(section.entries.length, 7) %>"
+                        required
+                        style="width:100%;"
+                    ><%= section.entries.map(entry => entry.label + ' | ' + entry.hours).join('\n') %></textarea>
+
+                    <small>
+                        Une journée par ligne. Séparez le nom
+                        et l'heure avec |.
+                        <br>
+                        Exemple : Samedi 26 décembre | 9h à 21h30
+                        <br>
+                        Pour une journée fermée : Vendredi 25 décembre | Fermé
+                    </small>
+
+                </div>
+
+            <% }); %>
+
+            <button
+                type="submit"
+                class="btn-primary"
+            >
+                Enregistrer les horaires
+            </button>
+
+        </form>
+
+        <br>
+
+        <a href="/admin-vdp">
+            Retour au tableau de bord
+        </a>
+
+    </div>
+
+</section>

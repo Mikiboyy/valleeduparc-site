@@ -16,6 +16,7 @@ const Promotion = require('../models/Promotion');
 const Trail = require('../models/trail');
 const FAQ = require('../models/Faq');
 const PopupAnnouncement = require('../models/PopupAnnouncement');
+const Schedule = require('../models/Schedule');
 
 const SubscriptionPrice = require('../models/SubscriptionPrice');
 const DailyTicketPrice = require('../models/DailyTicketPrice');
@@ -3181,6 +3182,143 @@ router.post(
 
     }
 );
+
+
+/* =========================================================
+   GESTION DES HORAIRES
+========================================================= */
+
+// Page de gestion des horaires
+router.get(
+    '/horaires',
+    requireRole('admin'),
+    async (req, res) => {
+
+        try {
+
+            let schedule = await Schedule.findOne({
+                key: 'main'
+            });
+
+            if (!schedule) {
+                schedule = await Schedule.create({
+                    key: 'main'
+                });
+            }
+
+            res.render('admin/schedules', {
+                title: 'Gestion des horaires',
+                schedule
+            });
+
+        } catch (error) {
+
+            console.error(
+                'Erreur chargement horaires admin :',
+                error
+            );
+
+            res.status(500).send(
+                'Erreur lors du chargement des horaires.'
+            );
+
+        }
+
+    }
+);
+
+
+// Enregistrement des horaires
+router.post(
+    '/horaires',
+    requireRole('admin'),
+    async (req, res) => {
+
+        try {
+
+            const sections = req.body.sections;
+
+            if (
+                !Array.isArray(sections) ||
+                sections.length !== 3
+            ) {
+                throw new Error(
+                    'Les trois sections horaires sont obligatoires.'
+                );
+            }
+
+            const formattedSections = sections.map(section => {
+
+                const entries = (section.entriesText || '')
+                    .split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line !== '')
+                    .map(line => {
+
+                        const separator = line.indexOf('|');
+
+                        if (separator === -1) {
+                            throw new Error(
+                                'Format invalide. Utilisez : Jour | Heure.'
+                            );
+                        }
+
+                        return {
+                            label: line.substring(0, separator).trim(),
+                            hours: line.substring(separator + 1).trim()
+                        };
+
+                    });
+
+                if (!section.title || entries.length === 0) {
+                    throw new Error(
+                        'Chaque horaire doit avoir un titre et au moins une journée.'
+                    );
+                }
+
+                return {
+                    title: section.title.trim(),
+                    period: (section.period || '').trim(),
+                    entries
+                };
+
+            });
+
+            await Schedule.findOneAndUpdate(
+                { key: 'main' },
+                {
+                    $set: {
+                        sections: formattedSections
+                    }
+                },
+                {
+                    upsert: true,
+                    new: true,
+                    runValidators: true,
+                    setDefaultsOnInsert: true
+                }
+            );
+
+            res.redirect(
+                '/admin-vdp/horaires?success=1'
+            );
+
+        } catch (error) {
+
+            console.error(
+                'Erreur sauvegarde horaires :',
+                error
+            );
+
+            res.redirect(
+                '/admin-vdp/horaires?error=1'
+            );
+
+        }
+
+    }
+);
+
 
 
 /* =========================================================

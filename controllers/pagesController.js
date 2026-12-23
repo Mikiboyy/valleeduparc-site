@@ -10,6 +10,7 @@ const FAQ = require('../models/Faq');
 const PopupAnnouncement = require('../models/PopupAnnouncement');
 const Promotion = require('../models/Promotion');
 const crypto = require('crypto');
+const Schedule = require('../models/Schedule');
 
 /* PAGE ACCUEIL */
 
@@ -182,10 +183,41 @@ exports.randonnee = (req, res) => {
 };
 
 /* MONTAGNE */
-exports.horaires = (req, res) => {
-    res.render('montagne/horaires', {
-        title: "Horaires"
-    });
+exports.horaires = async (req, res) => {
+
+    try {
+
+        let schedule = await Schedule.findOne({
+            key: 'main'
+        });
+
+        // Création des horaires par défaut
+        // lors de la première utilisation.
+
+        if (!schedule) {
+            schedule = await Schedule.create({
+                key: 'main'
+            });
+        }
+
+        res.render('montagne/horaires', {
+            title: 'Horaires',
+            schedules: schedule.sections
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Erreur chargement horaires :',
+            error
+        );
+
+        res.status(500).send(
+            'Erreur lors du chargement des horaires.'
+        );
+
+    }
+
 };
 
 exports.promo = async (req, res) => {

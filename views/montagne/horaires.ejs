@@ -17,136 +17,57 @@
     <div class="schedule-layout">
 
         <!-- COLONNE GAUCHE -->
-        <div class="schedule-left">
+        
+<div class="schedule-left">
 
-            <!-- ACCORDION ITEM -->
-            <div class="schedule-item">
-                <div class="schedule-title">
-                    <span>Horaire saison de glisse 2026-2027</span>
-                    <span class="toggle">+</span>
-                </div>
+    <% schedules.forEach(schedule => { %>
 
-                <div class="schedule-content">
+        <div class="schedule-item">
 
-                    <div class="schedule-table">
-                        <div>Dimanche</div>
-                        <div>9h à 16h</div>
+            <div class="schedule-title">
 
-                        <div>Lundi</div>
-                        <div>9h à 16h</div>
+                <span>
+                    <%= schedule.title %>
+                </span>
 
-                        <div>Mardi</div>
-                        <div>9h à 16h</div>
+                <span class="toggle">+</span>
 
-                        <div>Mercredi</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Jeudi</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Vendredi</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Samedi</div>
-                        <div>9h à 21h30</div>
-                    </div>
-
-                </div>
             </div>
 
-            <div class="schedule-item">
-                <div class="schedule-title">
-                    <span>Horaire pour la période des fêtes</span>
-                    <span class="toggle">+</span>
+            <div class="schedule-content">
+
+                <% if (schedule.period) { %>
+
+                    <p>
+                        <%= schedule.period %>
+                    </p>
+
+                <% } %>
+
+                <div class="schedule-table">
+
+                    <% schedule.entries.forEach(entry => { %>
+
+                        <div>
+                            <%= entry.label %>
+                        </div>
+
+                        <div>
+                            <%= entry.hours %>
+                        </div>
+
+                    <% }); %>
+
                 </div>
 
-                <div class="schedule-content">
-                    <p>Du 23 décembre 2026 au 3 janvier 2027</p>
-
-                    <div class="schedule-table">
-                        <div>Dimanche 20 décembre</div>
-                        <div>9h à 16h</div>
-
-                        <div>Lundi 21 décembre</div>
-                        <div>9h à 16h</div>
-
-                        <div>Mardi 22 décembre</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Mercredi 23 décembre</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Jeudi 24 décembre</div>
-                        <div>9h à 15h</div>
-                        
-                        <div>Vendredi 25 décembre</div>
-                        <div>Fermé</div>
-
-                        <div>Samedi 26 décembre</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Dimanche 27 décembre</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Lundi 28 décembre</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Mardi 29 décembre</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Mercredi 30 décembre</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Jeudi 31 décembre</div>
-                        <div>9h à 15h</div>
-
-                        <div>Vendredi 1er janvier</div>
-                        <div>Fermé</div>
-
-                        <div>Samedi 2 janvier</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Dimanche 3 janvier</div>
-                        <div>9h à 16h</div>
-
-                    </div>
-                </div>
             </div>
 
-            <div class="schedule-item">
-                <div class="schedule-title">
-                    <span>Horaire pour la semaine de relâche 2027</span>
-                    <span class="toggle">+</span>
-                </div>
-
-                <div class="schedule-content">
-                    <p>Du 28 février au 6 mars 2027</p>
-
-                    <div class="schedule-table">
-                        <div>Dimanche 28 février</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Lundi 1er mars</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Mardi 2 mars</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Mercredi 3 mars</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Jeudi 4 mars</div>
-                        <div>9h à 21h30</div>
-                        
-                        <div>Vendredi 5 mars</div>
-                        <div>9h à 21h30</div>
-
-                        <div>Samedi 6 mars</div>
-                        <div>9h à 21h30</div>
-                    </div>
-                </div>
-            </div>
         </div>
+
+    <% }); %>
+
+</div>
+
 
         <!-- IMAGE DROITE -->
          <div class="schedule-right">

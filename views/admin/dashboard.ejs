@@ -35,6 +35,13 @@
                 </a>
             <% } %>
 
+            <% if (adminUser.role === 'admin') { %>
+
+                <a href="/admin-vdp/horaires" class="btn-primary">
+                    Horaires
+                </a>
+            <% } %>
+
             <% if (canFAQ) { %>
                 <a href="/admin-vdp/faq" class="btn-primary">FAQ</a>
             <% } %>
