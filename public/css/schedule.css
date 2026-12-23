@@ -151,3 +151,50 @@
     }
 }
 
+/* Bouton Ajouter une case */
+.btn-add-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #e8f3ff;
+    color: #1769aa;
+    border: 1px solid #b8d9f5;
+    padding: 9px 15px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-add-entry:hover {
+    background-color: #d3eaff;
+    border-color: #8fc4ed;
+}
+
+/* Bouton Supprimer */
+.btn-remove-entry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff0f0;
+    color: #d93025;
+    border: 1px solid #f2b8b5;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-remove-entry:hover {
+    background-color: #ffe0de;
+    border-color: #e89a96;
+}
+
+/* Petit effet au clic */
+.btn-add-entry:active,
+.btn-remove-entry:active {
+    transform: scale(0.97);
+}
