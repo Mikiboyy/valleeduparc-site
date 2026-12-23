@@ -3247,33 +3247,35 @@ router.post(
                 );
             }
 
+            
             const formattedSections = sections.map(section => {
 
-                const entries = (section.entriesText || '')
-                    .split('\n')
-                    .map(line => line.trim())
-                    .filter(line => line !== '')
-                    .map(line => {
+                const entries = (section.entries || []).map(entry => {
 
-                        const separator = line.indexOf('|');
+                    const closed = entry.closed === 'true';
 
-                        if (separator === -1) {
-                            throw new Error(
-                                'Format invalide. Utilisez : Jour | Heure.'
-                            );
-                        }
+                    if (!entry.date) {
+                        throw new Error('Une date est obligatoire.');
+                    }
 
-                        return {
-                            label: line.substring(0, separator).trim(),
-                            hours: line.substring(separator + 1).trim()
-                        };
+                    if (
+                        !closed &&
+                        (!entry.openTime || !entry.closeTime)
+                    ) {
+                        throw new Error('Les heures sont obligatoires.');
+                    }
 
-                    });
+                    return {
+                        date: entry.date,
+                        openTime: closed ? '' : entry.openTime,
+                        closeTime: closed ? '' : entry.closeTime,
+                        closed
+                    };
+
+                });
 
                 if (!section.title || entries.length === 0) {
-                    throw new Error(
-                        'Chaque horaire doit avoir un titre et au moins une journée.'
-                    );
+                    throw new Error('Chaque horaire doit contenir des journées.');
                 }
 
                 return {
@@ -3283,6 +3285,7 @@ router.post(
                 };
 
             });
+
 
             await Schedule.findOneAndUpdate(
                 { key: 'main' },

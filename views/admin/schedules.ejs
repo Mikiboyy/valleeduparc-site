@@ -62,45 +62,86 @@
                         placeholder="Ex. Du 23 décembre au 3 janvier"
                     >
 
-                    <label>
-                        Dates et heures
-                    </label>
+                   
+                    <label>Dates et heures</label>
 
-                    <textarea
-                        name="sections[<%= index %>][entriesText]"
-                        rows="<%= Math.max(section.entries.length, 7) %>"
-                        required
-                        style="width:100%;"
-                    ><%= section.entries.map(entry => entry.label + ' | ' + entry.hours).join('\n') %></textarea>
+                    <% section.entries.forEach((entry, entryIndex) => { %>
 
-                    <small>
-                        Une journée par ligne. Séparez le nom
-                        et l'heure avec |.
-                        <br>
-                        Exemple : Samedi 26 décembre | 9h à 21h30
-                        <br>
-                        Pour une journée fermée : Vendredi 25 décembre | Fermé
-                    </small>
+                        <div class="schedule-admin-entry">
 
-                </div>
+                            <div class="schedule-admin-field">
 
-            <% }); %>
+                                <label>Date</label>
 
-            <button
-                type="submit"
-                class="btn-primary"
-            >
-                Enregistrer les horaires
-            </button>
+                                <input
+                                type="date"
+                                name="sections[<%= index %>][entries][<%= entryIndex %>][date]"
+                                value="<%= entry.date %>"
+                                required
+                                >
 
-        </form>
+                            </div>
 
-        <br>
+                            <div class="schedule-admin-field">
 
-        <a href="/admin-vdp">
-            Retour au tableau de bord
-        </a>
+                                <label>Ouverture</label>
 
-    </div>
+                                <input
+                                type="time"
+                                name="sections[<%= index %>][entries][<%= entryIndex %>][openTime]"
+                                value="<%= entry.openTime %>"
+                                <%= entry.closed ? 'disabled' : 'required' %>
+                                >
+
+                            </div>
+
+                            <div class="schedule-admin-field">
+
+                                <label>Fermeture</label>
+
+                                <input
+                                type="time"
+                                name="sections[<%= index %>][entries][<%= entryIndex %>][closeTime]"
+                                value="<%= entry.closeTime %>"
+                                <%= entry.closed ? 'disabled' : 'required' %>
+                                >
+
+                            </div>
+
+                            <div class="schedule-admin-field">
+
+                                <label>
+                                    <input
+                                    type="checkbox"
+                                    name="sections[<%= index %>][entries][<%= entryIndex %>][closed]"
+                                    value="true"
+                                    <%= entry.closed ? 'checked' : '' %>
+                                    >
+                                    Fermé
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                        <% }); %>
+
+
+                        <button
+                        type="submit"
+                        class="btn-primary"
+                        >
+                        Enregistrer les horaires
+                    </button>
+
+            </form>
+
+            <br>
+
+            <a href="/admin-vdp">
+                Retour au tableau de bord
+            </a>
+
+        </div>
 
 </section>

@@ -115,3 +115,39 @@
     color: #555;
     line-height: 1.6;
 }
+
+
+.schedule-admin-entry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+    padding: 15px;
+    margin-bottom: 12px;
+    border: 1px solid #e1e5eb;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.schedule-admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.schedule-admin-field input[type="date"],
+.schedule-admin-field input[type="time"] {
+    width: 100%;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: white;
+}
+
+@media (max-width: 600px) {
+    .schedule-admin-entry {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
