@@ -1407,12 +1407,18 @@
 .faq-answer-text {
     display: none;
     width: 100%;
+    max-width: 100%;
     box-sizing: border-box;
     padding: 0 26px 24px;
+
     color: #4b5563;
     line-height: 1.7;
     font-size: 1rem;
     text-align: left;
+
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 .faq-item.open .faq-answer-text {
@@ -1421,4 +1427,16 @@
 
 .faq-item.open .faq-question {
     color: #16a6cc;
+}
+
+.faq-item {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.faq-question {
+    box-sizing: border-box;
+    max-width: 100%;
 }
