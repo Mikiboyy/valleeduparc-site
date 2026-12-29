@@ -170,6 +170,9 @@
 }
 
 .faq-item {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
     background: white;
     border-bottom: 1px solid #cddbeb;
 }
@@ -1403,12 +1406,19 @@
 
 .faq-answer-text {
     display: none;
+    width: 100%;
+    box-sizing: border-box;
     padding: 0 26px 24px;
     color: #4b5563;
     line-height: 1.7;
     font-size: 1rem;
+    text-align: left;
 }
 
 .faq-item.open .faq-answer-text {
     display: block;
+}
+
+.faq-item.open .faq-question {
+    color: #16a6cc;
 }
