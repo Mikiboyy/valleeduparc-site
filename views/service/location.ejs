@@ -93,25 +93,37 @@
     function getPrice(category, subCategory, name, ageGroup, period) {
         const item = getItem(category, subCategory, name, ageGroup, period);
 
-        if (!item) {
+        if (!item || item.price === null || item.price === undefined || item.price === '') {
             return '';
         }
 
-        return item.price.toFixed(0) + '$';
+        const price = Number(item.price);
+
+        if (!Number.isFinite(price)) {
+            return '';
+        }
+
+        return price.toFixed(0) + '$';
     }
 
     function getSimplePrice(category, name, ageGroup) {
         const item = items.find(item =>
-            item.category === category &&
-            item.name === name &&
-            item.ageGroup === ageGroup
+        item.category === category &&
+        item.name === name &&
+        item.ageGroup === ageGroup
         );
 
-        if (!item) {
+        if (!item || item.price === null || item.price === undefined || item.price === '') {
             return '';
         }
 
-        return item.price.toFixed(0) + '$';
+        const price = Number(item.price);
+
+        if (!Number.isFinite(price)) {
+            return '';
+        }
+
+        return price.toFixed(0) + '$';
     }
 %>
 
