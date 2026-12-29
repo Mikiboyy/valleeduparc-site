@@ -137,6 +137,11 @@
             <div class="season-rental-grid">
 
                 <!-- PRÉ-VENTE -->
+                 <% if (items.some(item =>
+                 item.category === 'Location saisonnière' &&
+                 item.subCategory === 'Pré-vente'
+                 )) { %>
+
                 <div class="season-card">
 
                     <div class="season-card-title">
@@ -172,6 +177,8 @@
                     </div>
 
                 </div>
+
+    <% } %>
 
                 <!-- RÉGULIER -->
                 <div class="season-card">
