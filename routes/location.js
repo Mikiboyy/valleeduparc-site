@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 const axios = require('axios');
@@ -6,6 +7,16 @@ const nodemailer = require('nodemailer');
 const RentalItem = require('../models/RentalItem');
 const RentalOrder = require('../models/RentalOrder');
 
+// Protège le contenu des champs saisis dans le formulaire avant insertion dans le HTML.
+function escapeHtml(value) {
+    return String(value ?? 'Non précisé').replace(/[&<>\"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '\"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+}
 
 /* =========================
    CONFIGURATION SMTP
@@ -13,13 +24,9 @@ const RentalOrder = require('../models/RentalOrder');
 ========================= */
 
 const transporter = nodemailer.createTransport({
-
     host: 'smtp.mailersend.net',
-
     port: 2525,
-
     secure: false,
-
     requireTLS: true,
 
     auth: {
@@ -28,11 +35,8 @@ const transporter = nodemailer.createTransport({
     },
 
     connectionTimeout: 10000,
-
     greetingTimeout: 10000,
-
     socketTimeout: 30000
-
 });
 
 
@@ -54,32 +58,24 @@ router.get('/', async (req, res) => {
                 name: 1
             });
 
-
         const groupedItems = {};
-
 
         rentalItems.forEach(item => {
 
             const category =
                 item.category || 'Autres';
 
-
             if (!groupedItems[category]) {
-
                 groupedItems[category] = [];
-
             }
-
 
             groupedItems[category].push(item);
 
         });
 
-
         res.render(
             'service/location-form',
             {
-
                 title: "Formulaire de location",
 
                 returnUrl:
@@ -87,10 +83,8 @@ router.get('/', async (req, res) => {
                     '/location',
 
                 groupedItems
-
             }
         );
-
 
     } catch (error) {
 
@@ -98,7 +92,6 @@ router.get('/', async (req, res) => {
             'Erreur formulaire location :',
             error
         );
-
 
         res.status(500).send(
             'Erreur lors du chargement du formulaire de location.'
@@ -124,7 +117,6 @@ router.post('/checkout', async (req, res) => {
 
         let total = 0;
 
-
         /* =========================
            CALCUL DES ARTICLES
         ========================= */
@@ -136,12 +128,10 @@ router.post('/checkout', async (req, res) => {
             const quantity =
                 parseInt(selectedItems[itemId]) || 0;
 
-
             if (quantity > 0) {
 
                 const item =
                     await RentalItem.findById(itemId);
-
 
                 if (
                     item &&
@@ -151,23 +141,14 @@ router.post('/checkout', async (req, res) => {
                     const subtotal =
                         item.price * quantity;
 
-
                     total += subtotal;
-
 
                     orderItems.push({
 
-                        itemId:
-                            item._id,
-
-                        name:
-                            item.name,
-
-                        price:
-                            item.price,
-
+                        itemId: item._id,
+                        name: item.name,
+                        price: item.price,
                         quantity,
-
                         subtotal
 
                     });
@@ -220,21 +201,15 @@ router.post('/checkout', async (req, res) => {
 
                 ...req.body,
 
-                items:
-                    orderItems,
+                items: orderItems,
 
                 subtotal,
-
                 tps,
-
                 tvq,
-
                 taxes,
-
                 total,
 
-                status:
-                    'pending'
+                status: 'pending'
 
             });
 
@@ -246,12 +221,9 @@ router.post('/checkout', async (req, res) => {
         const isProd =
             process.env.MONERIS_ENV === 'prod';
 
-
         const monerisUrl =
             isProd
-
                 ? 'https://gateway.moneris.com/chkt/request/request.php'
-
                 : 'https://gatewayt.moneris.com/chkt/request/request.php';
 
 
@@ -277,15 +249,10 @@ router.post('/checkout', async (req, res) => {
                         total.toFixed(2),
 
                     environment:
-                        isProd
-                            ? 'prod'
-                            : 'qa',
+                        isProd ? 'prod' : 'qa',
 
-                    action:
-                        'preload',
-
-                    language:
-                        'fr',
+                    action: 'preload',
+                    language: 'fr',
 
                     order_no:
                         order._id.toString()
@@ -293,10 +260,8 @@ router.post('/checkout', async (req, res) => {
                 }
             );
 
-
         const ticket =
             response.data?.response?.ticket;
-
 
         if (!ticket) {
 
@@ -304,7 +269,6 @@ router.post('/checkout', async (req, res) => {
                 'Réponse Moneris :',
                 response.data
             );
-
 
             throw new Error(
                 'Aucun ticket Moneris reçu.'
@@ -317,8 +281,7 @@ router.post('/checkout', async (req, res) => {
            SAUVEGARDE DU TICKET
         ========================= */
 
-        order.monerisTicket =
-            ticket;
+        order.monerisTicket = ticket;
 
         await order.save();
 
@@ -331,27 +294,19 @@ router.post('/checkout', async (req, res) => {
             'service/location-payment',
             {
 
-                title:
-                    'Paiement location',
+                title: 'Paiement location',
 
                 ticket,
-
                 order,
 
                 monerisEnv:
-                    isProd
-                        ? 'prod'
-                        : 'qa',
+                    isProd ? 'prod' : 'qa',
 
-                hideFooter:
-                    true,
-
-                hideConditionsPopup:
-                    true
+                hideFooter: true,
+                hideConditionsPopup: true
 
             }
         );
-
 
     } catch (error) {
 
@@ -360,7 +315,6 @@ router.post('/checkout', async (req, res) => {
             error.response?.data ||
             error.message
         );
-
 
         res.redirect(
             '/location-form?error=payment'
@@ -379,9 +333,7 @@ router.get('/confirmation', async (req, res) => {
 
     try {
 
-        const { ticket } =
-            req.query;
-
+        const { ticket } = req.query;
 
         if (!ticket) {
 
@@ -398,20 +350,14 @@ router.get('/confirmation', async (req, res) => {
 
         const order =
             await RentalOrder.findOne({
-
-                monerisTicket:
-                    ticket
-
+                monerisTicket: ticket
             });
-
 
         if (!order) {
 
             return res
                 .status(404)
-                .send(
-                    'Commande introuvable.'
-                );
+                .send('Commande introuvable.');
 
         }
 
@@ -419,12 +365,9 @@ router.get('/confirmation', async (req, res) => {
         const isProd =
             process.env.MONERIS_ENV === 'prod';
 
-
         const monerisUrl =
             isProd
-
                 ? 'https://gateway.moneris.com/chkt/request/request.php'
-
                 : 'https://gatewayt.moneris.com/chkt/request/request.php';
 
 
@@ -449,12 +392,9 @@ router.get('/confirmation', async (req, res) => {
                     ticket,
 
                     environment:
-                        isProd
-                            ? 'prod'
-                            : 'qa',
+                        isProd ? 'prod' : 'qa',
 
-                    action:
-                        'receipt'
+                    action: 'receipt'
 
                 }
             );
@@ -464,276 +404,458 @@ router.get('/confirmation', async (req, res) => {
            SAUVEGARDE PAIEMENT
         ========================= */
 
-        order.paymentReceipt =
-            response.data;
-
-        order.status =
-            'paid';
+        order.paymentReceipt = response.data;
+        order.status = 'paid';
 
         await order.save();
 
 
+        /* =========================
+           ENVOI DES COURRIELS
+           SUIVI INDÉPENDANT
+        ========================= */
 
-/* =========================
-   ENVOI DES COURRIELS
-   SUIVI INDÉPENDANT
-========================= */
 
+        /* =========================
+           1. COURRIEL AU CLIENT
+        ========================= */
 
-/* =========================
-   1. COURRIEL AU CLIENT
-========================= */
+        if (!order.emailSent) {
 
-if (!order.emailSent) {
+            try {
 
-    try {
+                if (!order.email) {
+                    throw new Error(
+                        'Adresse courriel du client manquante.'
+                    );
+                }
 
-        if (!order.email) {
-            throw new Error(
-                'Adresse courriel du client manquante.'
-            );
+                await transporter.sendMail({
+
+                    from:
+                        `"Vallée du Parc" <${process.env.SMTP_USER}>`,
+
+                    to: order.email,
+
+                    subject:
+                        'Confirmation de votre location - Vallée du Parc',
+
+                    html: `
+
+                        <h2>
+                            Bonjour ${order.nom || ''},
+                        </h2>
+
+                        <p>
+                            Nous avons bien reçu votre réservation
+                            de location.
+                        </p>
+
+                        <h3>
+                            Détails de votre commande
+                        </h3>
+
+                        <p>
+                            <strong>Numéro de commande :</strong>
+                            ${order._id}
+                        </p>
+
+                        <table style="width:100%; border-collapse:collapse;">
+
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left; padding:8px;">
+                                        Article
+                                    </th>
+
+                                    <th style="text-align:center; padding:8px;">
+                                        Quantité
+                                    </th>
+
+                                    <th style="text-align:right; padding:8px;">
+                                        Total
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                ${order.items.map(item => `
+
+                                    <tr>
+                                        <td style="padding:8px;">
+                                            ${item.name}
+                                        </td>
+
+                                        <td style="text-align:center; padding:8px;">
+                                            ${item.quantity}
+                                        </td>
+
+                                        <td style="text-align:right; padding:8px;">
+                                            ${Number(item.subtotal).toFixed(2)} $
+                                        </td>
+                                    </tr>
+
+                                `).join('')}
+
+                            </tbody>
+
+                        </table>
+
+                        <hr>
+
+                        <p>
+                            <strong>Sous-total :</strong>
+                            ${Number(order.subtotal).toFixed(2)} $
+                        </p>
+
+                        <p>
+                            <strong>TPS :</strong>
+                            ${Number(order.tps).toFixed(2)} $
+                        </p>
+
+                        <p>
+                            <strong>TVQ :</strong>
+                            ${Number(order.tvq).toFixed(2)} $
+                        </p>
+
+                        <h3>
+                            Total payé :
+                            ${Number(order.total).toFixed(2)} $
+                        </h3>
+
+                        <p>
+                            Merci d'avoir choisi
+                            <strong>Vallée du Parc</strong>.
+                        </p>
+
+                    `
+
+                });
+
+                order.emailSent = true;
+
+                await order.save();
+
+                console.log(
+                    `Courriel client envoyé : ${order.email}`
+                );
+
+            } catch (emailError) {
+
+                console.error(
+                    'Erreur courriel client :',
+                    emailError.message
+                );
+
+            }
+
         }
 
-        await transporter.sendMail({
 
-            from:
-                `"Vallée du Parc" <${process.env.SMTP_USER}>`,
+        /* =================================================
+           2. COURRIEL À LA STATION
+           
+           MODIFICATION PRINCIPALE :
+           AJOUT DES INFORMATIONS COMPLÈTES DU PARTICIPANT
+        ================================================= */
 
-            to:
-                order.email,
+        if (!order.stationEmailSent) {
 
-            subject:
-                'Confirmation de votre location - Vallée du Parc',
+            try {
 
-            html: `
+                const stationEmail =
+                    process.env.FORM_RECEIVER_LOCATION;
 
-                <h2>
-                    Bonjour ${order.nom || ''},
-                </h2>
+                if (!stationEmail) {
+                    throw new Error(
+                        'FORM_RECEIVER_LOCATION non configurée.'
+                    );
+                }
 
-                <p>
-                    Nous avons bien reçu votre réservation
-                    de location.
-                </p>
 
-                <h3>
-                    Détails de votre commande
-                </h3>
+                /* =========================
+                   ARTICLES RÉSERVÉS
+                ========================= */
 
-                <p>
-                    <strong>Numéro de commande :</strong>
-                    ${order._id}
-                </p>
+                const itemsHtml =
+                    (order.items || []).map(item => `
 
-                <table style="width:100%; border-collapse:collapse;">
-
-                    <thead>
                         <tr>
-                            <th style="text-align:left; padding:8px;">
-                                Article
-                            </th>
 
-                            <th style="text-align:center; padding:8px;">
-                                Quantité
-                            </th>
+                            <td style="padding:10px; border-bottom:1px solid #ddd;">
+                                ${escapeHtml(item.name)}
+                            </td>
 
-                            <th style="text-align:right; padding:8px;">
-                                Total
-                            </th>
+                            <td style="padding:10px; text-align:center; border-bottom:1px solid #ddd;">
+                                ${escapeHtml(item.quantity)}
+                            </td>
+
+                            <td style="padding:10px; text-align:right; border-bottom:1px solid #ddd;">
+                                ${Number(item.subtotal || 0).toFixed(2)} $
+                            </td>
+
                         </tr>
-                    </thead>
 
-                    <tbody>
-
-                        ${order.items.map(item => `
-
-                            <tr>
-                                <td style="padding:8px;">
-                                    ${item.name}
-                                </td>
-
-                                <td style="text-align:center; padding:8px;">
-                                    ${item.quantity}
-                                </td>
-
-                                <td style="text-align:right; padding:8px;">
-                                    ${Number(item.subtotal).toFixed(2)} $
-                                </td>
-                            </tr>
-
-                        `).join('')}
-
-                    </tbody>
-
-                </table>
-
-                <hr>
-
-                <p>
-                    <strong>Sous-total :</strong>
-                    ${Number(order.subtotal).toFixed(2)} $
-                </p>
-
-                <p>
-                    <strong>TPS :</strong>
-                    ${Number(order.tps).toFixed(2)} $
-                </p>
-
-                <p>
-                    <strong>TVQ :</strong>
-                    ${Number(order.tvq).toFixed(2)} $
-                </p>
-
-                <h3>
-                    Total payé :
-                    ${Number(order.total).toFixed(2)} $
-                </h3>
-
-                <p>
-                    Merci d'avoir choisi
-                    <strong>Vallée du Parc</strong>.
-                </p>
-
-            `
-
-        });
-
-        order.emailSent = true;
-        await order.save();
-
-        console.log(
-            `Courriel client envoyé : ${order.email}`
-        );
-
-    } catch (emailError) {
-
-        console.error(
-            'Erreur courriel client :',
-            emailError.message
-        );
-
-    }
-
-}
+                    `).join('');
 
 
-/* =========================
-   2. COURRIEL À LA STATION
-========================= */
+                /* =========================
+                   ENVOI COURRIEL STATION
+                ========================= */
 
-if (!order.stationEmailSent) {
+                await transporter.sendMail({
 
-    try {
+                    from:
+                        `"Site Vallée du Parc" <${process.env.SMTP_USER}>`,
 
-        const stationEmail =
-            process.env.FORM_RECEIVER_LOCATION;
+                    to: stationEmail,
 
-        if (!stationEmail) {
-            throw new Error(
-                'FORM_RECEIVER_LOCATION non configurée.'
-            );
+                    replyTo: order.email,
+
+                    subject:
+                        `Nouvelle location - ${order.nom || 'Client'} - ${order.dateLocation || ''}`,
+
+                    html: `
+
+                        <div style="font-family:Arial,sans-serif; color:#222; max-width:700px;">
+
+                            <h2 style="color:#24527a;">
+                                Nouvelle réservation de location
+                            </h2>
+
+                            <p>
+                                <strong>Numéro de commande :</strong>
+                                ${escapeHtml(order._id)}
+                            </p>
+
+
+                            <!-- COORDONNÉES DU CLIENT -->
+
+                            <h3 style="border-bottom:1px solid #ddd; padding-bottom:6px;">
+                                Coordonnées du client
+                            </h3>
+
+                            <p>
+                                <strong>Nom :</strong>
+                                ${escapeHtml(order.nom)}
+                            </p>
+
+                            <p>
+                                <strong>Courriel :</strong>
+                                ${escapeHtml(order.email)}
+                            </p>
+
+                            <p>
+                                <strong>Téléphone :</strong>
+                                ${escapeHtml(order.telephone)}
+                            </p>
+
+
+                            <!-- DÉTAILS DE LA RÉSERVATION -->
+
+                            <h3 style="border-bottom:1px solid #ddd; padding-bottom:6px;">
+                                Détails de la réservation
+                            </h3>
+
+                            <p>
+                                <strong>Date de location :</strong>
+                                ${escapeHtml(order.dateLocation)}
+                            </p>
+
+                            <p>
+                                <strong>Type d'équipement :</strong>
+                                ${escapeHtml(order.typeEquipement)}
+                            </p>
+
+                            <p>
+                                <strong>Période :</strong>
+                                ${escapeHtml(order.periode)}
+                            </p>
+
+                            <p>
+                                <strong>Heure d'arrivée :</strong>
+                                ${escapeHtml(order.heureArrivee)}
+                            </p>
+
+
+                            <!-- INFORMATIONS DU PARTICIPANT -->
+
+                            <h3 style="border-bottom:1px solid #ddd; padding-bottom:6px;">
+                                Informations du participant — préparation de l'équipement
+                            </h3>
+
+                            <table style="width:100%; border-collapse:collapse;">
+
+                                <tbody>
+
+                                    <tr>
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            <strong>Âge</strong>
+                                        </td>
+
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            ${escapeHtml(order.age)} ans
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            <strong>Date de naissance</strong>
+                                        </td>
+
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            ${escapeHtml(order.dateNaissance)}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            <strong>Sexe</strong>
+                                        </td>
+
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            ${escapeHtml(order.sexe)}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            <strong>Grandeur</strong>
+                                        </td>
+
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            ${escapeHtml(order.grandeur)}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            <strong>Poids</strong>
+                                        </td>
+
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            ${escapeHtml(order.poids)} lb
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            <strong>Pointure</strong>
+                                        </td>
+
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            ${escapeHtml(order.pointure)}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            <strong>Niveau</strong>
+                                        </td>
+
+                                        <td style="padding:7px; border-bottom:1px solid #eee;">
+                                            ${escapeHtml(order.niveau)}
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+
+                            <!-- ARTICLES RÉSERVÉS -->
+
+                            <h3 style="border-bottom:1px solid #ddd; padding-bottom:6px;">
+                                Articles réservés
+                            </h3>
+
+                            <table style="width:100%; border-collapse:collapse;">
+
+                                <thead>
+
+                                    <tr style="background:#f2f2f2;">
+
+                                        <th style="padding:10px; text-align:left;">
+                                            Article
+                                        </th>
+
+                                        <th style="padding:10px; text-align:center;">
+                                            Quantité
+                                        </th>
+
+                                        <th style="padding:10px; text-align:right;">
+                                            Total
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    ${itemsHtml || '<tr><td colspan="3" style="padding:10px;">Aucun article indiqué</td></tr>'}
+
+                                </tbody>
+
+                            </table>
+
+
+                            <!-- PAIEMENT -->
+
+                            <h3 style="border-bottom:1px solid #ddd; padding-bottom:6px;">
+                                Paiement
+                            </h3>
+
+                            <p>
+                                <strong>Sous-total :</strong>
+                                ${Number(order.subtotal || 0).toFixed(2)} $
+                            </p>
+
+                            <p>
+                                <strong>TPS :</strong>
+                                ${Number(order.tps || 0).toFixed(2)} $
+                            </p>
+
+                            <p>
+                                <strong>TVQ :</strong>
+                                ${Number(order.tvq || 0).toFixed(2)} $
+                            </p>
+
+                            <h3>
+                                Total payé :
+                                ${Number(order.total || 0).toFixed(2)} $
+                            </h3>
+
+                            <p style="font-size:12px; color:#666;">
+                                Courriel automatique envoyé par le site de Vallée du Parc.
+                            </p>
+
+                        </div>
+
+                    `
+
+                });
+
+
+                order.stationEmailSent = true;
+
+                await order.save();
+
+                console.log(
+                    `Courriel station envoyé : ${stationEmail}`
+                );
+
+            } catch (emailError) {
+
+                console.error(
+                    'Erreur courriel station :',
+                    emailError.message
+                );
+
+            }
+
         }
-
-        await transporter.sendMail({
-
-            from:
-                `"Site Vallée du Parc" <${process.env.SMTP_USER}>`,
-
-            to:
-                stationEmail,
-
-            replyTo:
-                order.email,
-
-            subject:
-                `Nouvelle location - ${order._id}`,
-
-            html: `
-
-                <h2>
-                    Nouvelle réservation de location
-                </h2>
-
-                <p>
-                    <strong>Client :</strong>
-                    ${order.nom || 'Non précisé'}
-                </p>
-
-                <p>
-                    <strong>Courriel :</strong>
-                    ${order.email}
-                </p>
-
-                <p>
-                    <strong>Téléphone :</strong>
-                    ${order.telephone || 'Non précisé'}
-                </p>
-
-                <p>
-                    <strong>Date de location :</strong>
-                    ${order.dateLocation || 'Non précisée'}
-                </p>
-
-                <h3>Articles réservés</h3>
-
-                <ul>
-
-                    ${order.items.map(item => `
-
-                        <li>
-                            ${item.quantity} × ${item.name}
-                        </li>
-
-                    `).join('')}
-
-                </ul>
-
-                <p>
-                    <strong>Sous-total :</strong>
-                    ${Number(order.subtotal).toFixed(2)} $
-                </p>
-
-                <p>
-                    <strong>TPS :</strong>
-                    ${Number(order.tps).toFixed(2)} $
-                </p>
-
-                <p>
-                    <strong>TVQ :</strong>
-                    ${Number(order.tvq).toFixed(2)} $
-                </p>
-
-                <h3>
-                    Total payé :
-                    ${Number(order.total).toFixed(2)} $
-                </h3>
-
-                <p>
-                    Numéro de commande : ${order._id}
-                </p>
-
-            `
-
-        });
-
-        order.stationEmailSent = true;
-        await order.save();
-
-        console.log(
-            `Courriel station envoyé : ${stationEmail}`
-        );
-
-    } catch (emailError) {
-
-        console.error(
-            'Erreur courriel station :',
-            emailError.message
-        );
-
-    }
-
-}
-
 
 
         /* =========================
@@ -744,8 +866,7 @@ if (!order.stationEmailSent) {
             'service/location-confirmation',
             {
 
-                title:
-                    'Confirmation location',
+                title: 'Confirmation location',
 
                 order
 
@@ -760,7 +881,6 @@ if (!order.stationEmailSent) {
             error.response?.data ||
             error.message
         );
-
 
         res.redirect(
             '/location-form?error=confirmation'
